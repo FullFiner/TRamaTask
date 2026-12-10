@@ -1,0 +1,17 @@
+@import "tailwindcss";
+
+@theme {
+  --color-fondo: #0B1020;
+  --color-tarjeta: #141B31;
+  --color-borde: #26304D;
+  --color-texto: #E8ECF8;
+  --color-acento: #6C8CFF;
+  --color-pendiente: #8B97AA;
+  --color-revision: #F2B84B;
+  --color-lista: #4FD1A5;
+}
+
+body {
+  @apply bg-fondo text-texto antialiased;
+  font-family: system-ui, sans-serif;
+}
