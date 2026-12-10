@@ -23,7 +23,7 @@ export default function SelectorUsuarios({ opciones, elegidos, alCambiar }: Prop
               onClick={() => alternar(u.id)}
               className={`w-full flex items-center gap-3 rounded-lg px-2 py-1.5 text-left border transition cursor-pointer ${marcado ? 'border-acento/60 bg-acento/10' : 'border-transparent hover:bg-fondo'}`}
             >
-              <Avatar nombre={u.nombre_visible} />
+              <Avatar usuario={u} />
               <span className="text-sm flex-1 truncate">{u.nombre_visible}</span>
               <span
                 className={`w-5 h-5 rounded border flex items-center justify-center text-xs ${marcado ? 'bg-acento border-acento text-fondo' : 'border-borde'}`}

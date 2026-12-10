@@ -45,7 +45,7 @@ export default function MiPerfil() {
   return (
     <section className="bg-tarjeta border border-borde rounded-2xl p-5 sm:p-6">
       <div className="flex items-center gap-4">
-        <Avatar nombre={usuario.nombre_visible} grande />
+        <Avatar usuario={usuario} tamano="grande" />
         <div className="min-w-0 flex-1">
           <h1 className="text-2xl font-semibold truncate">{usuario.nombre_visible}</h1>
           {usuario.apodo && <p className="text-sm text-texto/70 truncate">{usuario.nombre}</p>}

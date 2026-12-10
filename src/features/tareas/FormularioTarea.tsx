@@ -20,6 +20,7 @@ type Props = {
   titulo: string
   textoBoton: string
   contexto?: string
+  advertencia?: string
   iniciales?: Partial<ValoresTarea>
   fechaMaxima: string | null
   fechaMinima?: string | null
@@ -38,6 +39,7 @@ function Contenido({
   titulo,
   textoBoton,
   contexto,
+  advertencia,
   iniciales,
   fechaMaxima,
   fechaMinima,
@@ -94,6 +96,11 @@ function Contenido({
     <Modal titulo={titulo} abierto alCerrar={alCerrar}>
       <form onSubmit={enviar} className="flex flex-col gap-4">
         {contexto && <p className="text-xs text-pendiente -mt-2">{contexto}</p>}
+        {advertencia && (
+          <p className="text-xs border border-revision/40 bg-revision/10 text-revision rounded-lg px-3 py-2">
+            {advertencia}
+          </p>
+        )}
         <Campo etiqueta="Título" valor={valores.titulo} alCambiar={(v) => cambiar('titulo', v)} maximo={120} />
         <Campo
           etiqueta="¿Qué hay que hacer? (opcional)"

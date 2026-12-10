@@ -57,6 +57,24 @@ export function porcentajeProyecto(arbol: Arbol) {
   return total === 0 ? 0 : Math.round((listas / total) * 100)
 }
 
+export function cerradasHaciaArriba(arbol: Arbol, desde: TareaConEncargados | null) {
+  if (!desde) return []
+  return [desde, ...ancestros(arbol, desde).reverse()].filter(
+    (t) => t.estado === 'lista' || t.estado === 'en_revision',
+  )
+}
+
+export function textoReapertura(cerradas: TareaConEncargados[]) {
+  const nombres = cerradas.map((t) => `«${t.titulo}»`)
+  const lista = nombres.length > 1 ? `${nombres.slice(0, -1).join(', ')} y ${nombres.at(-1)}` : nombres[0]
+  return nombres.length > 1 ? `${lista} volverán a pendiente.` : `${lista} volverá a pendiente.`
+}
+
+export function subtareasListas(arbol: Arbol, tarea: TareaConEncargados) {
+  const hijos = arbol.hijosDe.get(tarea.id) ?? []
+  return tarea.estado === 'pendiente' && hijos.length > 0 && hijos.every((h) => h.estado === 'lista')
+}
+
 export function contarDescendientes(arbol: Arbol, idTarea: string): number {
   const hijos = arbol.hijosDe.get(idTarea) ?? []
   return hijos.reduce((suma, h) => suma + 1 + contarDescendientes(arbol, h.id), 0)

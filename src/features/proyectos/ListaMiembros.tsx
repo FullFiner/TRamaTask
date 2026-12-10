@@ -48,7 +48,7 @@ export default function ListaMiembros({ idProyecto, miembros, miId, soyLider, al
               title={alAbrirUsuario ? 'Ver sus tareas' : undefined}
               className="flex items-center gap-3 min-w-0 flex-1 text-left enabled:hover:text-acento enabled:cursor-pointer"
             >
-              <Avatar nombre={m.usuario.nombre_visible} />
+              <Avatar usuario={m.usuario} />
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium truncate">
                   {m.usuario.nombre_visible}

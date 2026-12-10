@@ -22,6 +22,7 @@ const etiquetas: Record<Exclude<TipoAvance, 'nota'>, { texto: string; estilo: st
   aprobacion: { texto: 'Aprobó la tarea', estilo: 'text-lista bg-lista/10 border-lista/30' },
   cambios: { texto: 'Pidió cambios', estilo: 'text-revision bg-revision/10 border-revision/30' },
   devolucion: { texto: 'Devolvió la tarea', estilo: 'text-red-300 bg-red-400/10 border-red-400/30' },
+  reapertura: { texto: 'Se reabrió', estilo: 'text-pendiente bg-pendiente/10 border-pendiente/30' },
 }
 
 export default function Avances({ idTarea, avances, usuarios, miId, puedeEscribir, alCambiar }: Props) {
@@ -79,7 +80,7 @@ export default function Avances({ idTarea, avances, usuarios, miId, puedeEscribi
           const etiqueta = a.tipo !== 'nota' ? etiquetas[a.tipo] : null
           return (
             <li key={a.id} className="flex gap-3">
-              <Avatar nombre={nombre} />
+              <Avatar usuario={autor} nombre={nombre} />
               <div className="flex-1 min-w-0 flex flex-col gap-1">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="text-sm font-medium">{nombre}</span>

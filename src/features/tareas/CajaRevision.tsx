@@ -6,6 +6,7 @@ import Aviso from '../../components/Aviso'
 import { aprobarTarea, devolverTarea } from './api'
 import { esEncargado, puedeDevolverLista, puedeRevisar, type Yo } from './permisos'
 import { mensajeError } from '../../lib/mensajeError'
+import { textoReapertura } from './arbol'
 import type { TareaConEncargados } from '../../types/db'
 
 type Accion = 'aprobar' | 'cambios' | 'devolver'
@@ -13,6 +14,7 @@ type Accion = 'aprobar' | 'cambios' | 'devolver'
 type Props = {
   tarea: TareaConEncargados
   yo: Yo
+  madresCerradas: TareaConEncargados[]
   alCambiar: () => Promise<void>
 }
 
@@ -37,7 +39,7 @@ const textos: Record<Accion, { titulo: string; boton: string; etiqueta: string; 
   },
 }
 
-export default function CajaRevision({ tarea, yo, alCambiar }: Props) {
+export default function CajaRevision({ tarea, yo, madresCerradas, alCambiar }: Props) {
   const [accion, setAccion] = useState<Accion | null>(null)
   const [comentario, setComentario] = useState('')
   const [error, setError] = useState('')
@@ -117,6 +119,7 @@ export default function CajaRevision({ tarea, yo, alCambiar }: Props) {
               {accion === 'aprobar'
                 ? 'La tarea pasará a "Lista".'
                 : 'La tarea volverá a "Pendiente" y el comentario quedará en los avances.'}
+              {accion === 'devolver' && madresCerradas.length > 0 && ` Además, ${textoReapertura(madresCerradas)}`}
             </p>
             <Campo etiqueta={textos[accion].etiqueta} valor={comentario} alCambiar={setComentario} filas={3} maximo={2000} />
             {error && <Aviso tipo="error" texto={error} />}

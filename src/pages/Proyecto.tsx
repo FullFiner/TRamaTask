@@ -8,8 +8,9 @@ import PanelUsuario from '../features/proyectos/PanelUsuario'
 import EtiquetaRol from '../features/proyectos/EtiquetaRol'
 import { listarMiembros, obtenerCodigo, obtenerProyecto } from '../features/proyectos/api'
 import { asignarEncargados, crearTarea, listarTareas } from '../features/tareas/api'
-import { armarArbol, limiteFecha } from '../features/tareas/arbol'
+import { armarArbol, cerradasHaciaArriba, limiteFecha, textoReapertura } from '../features/tareas/arbol'
 import { candidatosNuevaTarea, type Yo } from '../features/tareas/permisos'
+import { asignarColores, ColoresContext } from '../lib/colores'
 import FormularioTarea, { type ValoresTarea } from '../features/tareas/FormularioTarea'
 import PanelTarea from '../features/tareas/PanelTarea'
 import Mapa from '../features/mapa/Mapa'
@@ -80,6 +81,15 @@ function VistaProyecto({ id }: { id: string }) {
   )
   const miRol = datos?.miembros.find((m) => m.usuario.id === miId)?.rol ?? 'agente'
   const yo = useMemo<Yo>(() => ({ id: miId, esLider: miRol === 'lider' }), [miId, miRol])
+  const colores = useMemo(
+    () =>
+      asignarColores(
+        [...(datos?.miembros ?? [])]
+          .sort((a, b) => a.unido_en.localeCompare(b.unido_en))
+          .map((m) => m.usuario.id),
+      ),
+    [datos],
+  )
 
   const abrirTarea = useCallback((idTarea: string) => setPanel({ tipo: 'tarea', id: idTarea }), [])
   const abrirProyecto = useCallback(() => setPanel({ tipo: 'proyecto' }), [])
@@ -105,6 +115,7 @@ function VistaProyecto({ id }: { id: string }) {
   const tareaAbierta = panel?.tipo === 'tarea' ? arbol.porId.get(panel.id) : undefined
   const usuarioAbierto = panel?.tipo === 'usuario' ? usuarios.get(panel.id) : undefined
   const padreNueva = creandoEn?.padre ? (arbol.porId.get(creandoEn.padre) ?? null) : null
+  const cerradasNueva = cerradasHaciaArriba(arbol, padreNueva)
   const opcionesNueva = creandoEn
     ? candidatosNuevaTarea(yo, padreNueva, [...usuarios.keys()])
         .map((idU) => usuarios.get(idU))
@@ -131,125 +142,132 @@ function VistaProyecto({ id }: { id: string }) {
   const seleccionada = panel?.tipo === 'tarea' ? panel.id : panel?.tipo === 'proyecto' ? 'proyecto' : null
 
   return (
-    <div className="flex flex-col h-[calc(100dvh-3.5rem)]">
-      <div className="flex items-center gap-3 px-4 h-12 border-b border-borde shrink-0">
-        <Link to="/perfil" className="text-pendiente hover:text-texto text-sm shrink-0" title="Mis proyectos">
-          ←
-        </Link>
-        <button
-          type="button"
-          onClick={abrirProyecto}
-          className="font-semibold truncate hover:text-acento cursor-pointer min-w-0"
-        >
-          {proyecto.nombre}
-        </button>
-        <span className="hidden sm:inline">
-          <EtiquetaRol rol={miRol} />
-        </span>
-        <div className="flex-1" />
-        <button
-          type="button"
-          onClick={() => setPanel({ tipo: 'miembros' })}
-          className="text-sm border border-borde rounded-lg px-3 py-1.5 hover:bg-tarjeta cursor-pointer shrink-0"
-        >
-          Miembros ({miembros.length})
-        </button>
-      </div>
+    <ColoresContext.Provider value={colores}>
+      <div className="flex flex-col h-[calc(100dvh-3.5rem)]">
+        <div className="flex items-center gap-3 px-4 h-12 border-b border-borde shrink-0">
+          <Link to="/perfil" className="text-pendiente hover:text-texto text-sm shrink-0" title="Mis proyectos">
+            ←
+          </Link>
+          <button
+            type="button"
+            onClick={abrirProyecto}
+            className="font-semibold truncate hover:text-acento cursor-pointer min-w-0"
+          >
+            {proyecto.nombre}
+          </button>
+          <span className="hidden sm:inline">
+            <EtiquetaRol rol={miRol} />
+          </span>
+          <div className="flex-1" />
+          <button
+            type="button"
+            onClick={() => setPanel({ tipo: 'miembros' })}
+            className="text-sm border border-borde rounded-lg px-3 py-1.5 hover:bg-tarjeta cursor-pointer shrink-0"
+          >
+            Miembros ({miembros.length})
+          </button>
+        </div>
 
-      <div className="relative flex-1 overflow-hidden">
-        <Mapa
-          proyecto={proyecto}
-          arbol={arbol}
-          usuarios={usuarios}
-          yo={yo}
-          plegados={plegados}
-          seleccionada={seleccionada}
-          alPlegar={alternar}
-          alAbrirTarea={abrirTarea}
-          alAbrirProyecto={abrirProyecto}
-          alCrearTarea={pedirNuevaTarea}
-        />
+        <div className="relative flex-1 overflow-hidden">
+          <Mapa
+            proyecto={proyecto}
+            arbol={arbol}
+            usuarios={usuarios}
+            yo={yo}
+            plegados={plegados}
+            seleccionada={seleccionada}
+            alPlegar={alternar}
+            alAbrirTarea={abrirTarea}
+            alAbrirProyecto={abrirProyecto}
+            alCrearTarea={pedirNuevaTarea}
+          />
 
-        {arbol.porId.size === 0 && (
-          <div className="absolute top-6 left-1/2 -translate-x-1/2 z-10 bg-tarjeta border border-borde rounded-xl px-4 py-2 text-sm text-texto/80 shadow-lg text-center max-w-[90%]">
-            {yo.esLider
-              ? 'Empieza con el botón "+ Tarea" del proyecto.'
-              : 'El líder todavía no crea tareas.'}
-          </div>
-        )}
-
-        {panel?.tipo === 'proyecto' && (
-          <PanelLateral titulo="Proyecto" alCerrar={() => setPanel(null)}>
-            <PanelProyecto proyecto={proyecto} arbol={arbol} miRol={miRol} miId={miId} alCambiar={recargar} />
-          </PanelLateral>
-        )}
-
-        {panel?.tipo === 'miembros' && (
-          <PanelLateral titulo="Miembros" alCerrar={() => setPanel(null)}>
-            <div className="flex flex-col gap-6">
-              {yo.esLider && (
-                <PanelInvitacion
-                  idProyecto={proyecto.id}
-                  codigo={codigo}
-                  alCambiar={(nuevo) => setDatos({ ...datos, codigo: nuevo })}
-                />
-              )}
-              <ListaMiembros
-                idProyecto={proyecto.id}
-                miembros={miembros}
-                miId={miId}
-                soyLider={yo.esLider}
-                alCambiar={recargar}
-                alAbrirUsuario={abrirUsuario}
-              />
+          {arbol.porId.size === 0 && (
+            <div className="absolute top-6 left-1/2 -translate-x-1/2 z-10 bg-tarjeta border border-borde rounded-xl px-4 py-2 text-sm text-texto/80 shadow-lg text-center max-w-[90%]">
+              {yo.esLider
+                ? 'Empieza con el botón "+ Tarea" del proyecto.'
+                : 'El líder todavía no crea tareas.'}
             </div>
-          </PanelLateral>
-        )}
+          )}
 
-        {usuarioAbierto && (
-          <PanelLateral titulo="Miembro" alCerrar={() => setPanel(null)}>
-            <PanelUsuario
-              usuario={usuarioAbierto}
-              rol={miembros.find((m) => m.usuario.id === usuarioAbierto.id)?.rol ?? null}
-              arbol={arbol}
-              esYo={usuarioAbierto.id === miId}
-              alAbrirTarea={abrirTarea}
-            />
-          </PanelLateral>
-        )}
+          {panel?.tipo === 'proyecto' && (
+            <PanelLateral titulo="Proyecto" alCerrar={() => setPanel(null)}>
+              <PanelProyecto proyecto={proyecto} arbol={arbol} miRol={miRol} miId={miId} alCambiar={recargar} />
+            </PanelLateral>
+          )}
 
-        {tareaAbierta && (
-          <PanelLateral titulo={tareaAbierta.nivel === 0 ? 'Tarea' : 'Subtarea'} alCerrar={() => setPanel(null)}>
-            <PanelTarea
-              key={tareaAbierta.id}
-              tarea={tareaAbierta}
-              arbol={arbol}
-              proyecto={proyecto}
-              usuarios={usuarios}
-              yo={yo}
-              alCambiar={recargar}
-              alAbrirTarea={abrirTarea}
-              alCrearSubtarea={pedirNuevaTarea}
-              alAbrirUsuario={abrirUsuario}
-              alBorrada={() => setPanel(null)}
-            />
-          </PanelLateral>
-        )}
+          {panel?.tipo === 'miembros' && (
+            <PanelLateral titulo="Miembros" alCerrar={() => setPanel(null)}>
+              <div className="flex flex-col gap-6">
+                {yo.esLider && (
+                  <PanelInvitacion
+                    idProyecto={proyecto.id}
+                    codigo={codigo}
+                    alCambiar={(nuevo) => setDatos({ ...datos, codigo: nuevo })}
+                  />
+                )}
+                <ListaMiembros
+                  idProyecto={proyecto.id}
+                  miembros={miembros}
+                  miId={miId}
+                  soyLider={yo.esLider}
+                  alCambiar={recargar}
+                  alAbrirUsuario={abrirUsuario}
+                />
+              </div>
+            </PanelLateral>
+          )}
+
+          {usuarioAbierto && (
+            <PanelLateral titulo="Miembro" alCerrar={() => setPanel(null)}>
+              <PanelUsuario
+                usuario={usuarioAbierto}
+                rol={miembros.find((m) => m.usuario.id === usuarioAbierto.id)?.rol ?? null}
+                arbol={arbol}
+                esYo={usuarioAbierto.id === miId}
+                alAbrirTarea={abrirTarea}
+              />
+            </PanelLateral>
+          )}
+
+          {tareaAbierta && (
+            <PanelLateral titulo={tareaAbierta.nivel === 0 ? 'Tarea' : 'Subtarea'} alCerrar={() => setPanel(null)}>
+              <PanelTarea
+                key={tareaAbierta.id}
+                tarea={tareaAbierta}
+                arbol={arbol}
+                proyecto={proyecto}
+                usuarios={usuarios}
+                yo={yo}
+                alCambiar={recargar}
+                alAbrirTarea={abrirTarea}
+                alCrearSubtarea={pedirNuevaTarea}
+                alAbrirUsuario={abrirUsuario}
+                alBorrada={() => setPanel(null)}
+              />
+            </PanelLateral>
+          )}
+        </div>
+
+        <FormularioTarea
+          abierto={creandoEn !== null}
+          titulo={padreNueva ? 'Nueva subtarea' : 'Nueva tarea'}
+          contexto={padreNueva ? `Dentro de: ${padreNueva.titulo}` : undefined}
+          advertencia={
+            cerradasNueva.length > 0
+              ? `Al crear esta subtarea, ${textoReapertura(cerradasNueva)}`
+              : undefined
+          }
+          textoBoton="Crear"
+          fechaMaxima={limiteFecha(arbol, proyecto, padreNueva)}
+          opcionesEncargados={opcionesNueva}
+          notaEncargados={
+            yo.esLider ? undefined : 'Tú quedas como encargado. Puedes sumar a encargados de la tarea madre.'
+          }
+          alCerrar={() => setCreandoEn(null)}
+          alGuardar={guardarNueva}
+        />
       </div>
-
-      <FormularioTarea
-        abierto={creandoEn !== null}
-        titulo={padreNueva ? 'Nueva subtarea' : 'Nueva tarea'}
-        contexto={padreNueva ? `Dentro de: ${padreNueva.titulo}` : undefined}
-        textoBoton="Crear"
-        fechaMaxima={limiteFecha(arbol, proyecto, padreNueva)}
-        opcionesEncargados={opcionesNueva}
-        notaEncargados={
-          yo.esLider ? undefined : 'Tú quedas como encargado. Puedes sumar a encargados de la tarea madre.'
-        }
-        alCerrar={() => setCreandoEn(null)}
-        alGuardar={guardarNueva}
-      />
-    </div>
+    </ColoresContext.Provider>
   )
 }

@@ -3,6 +3,7 @@ import { Handle, Position, type Node, type NodeProps } from '@xyflow/react'
 import { ALTO_TAREA, ANCHO_TAREA, type Lado } from './acomodo'
 import { colorEstado, nombreEstado } from '../tareas/estados'
 import { estaVencida, formatearFecha } from '../../lib/fechas'
+import Avatar from '../../components/Avatar'
 import type { TareaConEncargados, UsuarioResumen } from '../../types/db'
 
 export type DatosNodoTarea = {
@@ -12,6 +13,7 @@ export type DatosNodoTarea = {
   porcentaje: number | null
   cantidadOcultas: number
   tieneHijos: boolean
+  subtareasListas: boolean
   plegada: boolean
   seleccionada: boolean
   puedeCrear: boolean
@@ -24,7 +26,18 @@ export type NodoTareaTipo = Node<DatosNodoTarea, 'tarea'>
 const estiloOculto = { opacity: 0, pointerEvents: 'none' as const }
 
 function NodoTarea({ data }: NodeProps<NodoTareaTipo>) {
-  const { tarea, lado, encargados, porcentaje, cantidadOcultas, tieneHijos, plegada, seleccionada, puedeCrear } = data
+  const {
+    tarea,
+    lado,
+    encargados,
+    porcentaje,
+    cantidadOcultas,
+    tieneHijos,
+    subtareasListas,
+    plegada,
+    seleccionada,
+    puedeCrear,
+  } = data
   const color = colorEstado[tarea.estado]
   const vencida = estaVencida(tarea.fecha_limite, tarea.estado)
   const haciaAfuera = lado === 'der' ? 'right-0 translate-x-1/2' : 'left-0 -translate-x-1/2'
@@ -39,6 +52,12 @@ function NodoTarea({ data }: NodeProps<NodoTareaTipo>) {
       <Handle type="source" position={Position.Left} id="fuente-izq" style={estiloOculto} />
       <Handle type="source" position={Position.Right} id="fuente-der" style={estiloOculto} />
 
+      {subtareasListas && (
+        <span className="absolute -top-2.5 left-3 bg-lista text-fondo text-[10px] font-semibold rounded-full px-2 py-0.5 shadow">
+          ✓ Subtareas listas
+        </span>
+      )}
+
       <div className="flex items-start gap-2">
         <span className="mt-1.5 w-2 h-2 rounded-full shrink-0" style={{ background: color }} title={nombreEstado[tarea.estado]} />
         <p className="text-sm font-medium leading-snug line-clamp-2 flex-1">{tarea.titulo}</p>
@@ -50,12 +69,8 @@ function NodoTarea({ data }: NodeProps<NodoTareaTipo>) {
       <div className="flex items-center justify-between gap-2">
         <div className="flex -space-x-1.5">
           {encargados.slice(0, 3).map((u) => (
-            <span
-              key={u.id}
-              title={u.nombre_visible}
-              className="w-5 h-5 rounded-full bg-fondo border border-acento/50 text-[10px] text-acento font-semibold flex items-center justify-center"
-            >
-              {u.nombre_visible.charAt(0).toUpperCase()}
+            <span key={u.id} className="rounded-full bg-fondo">
+              <Avatar usuario={u} tamano="chico" />
             </span>
           ))}
           {encargados.length > 3 && (

@@ -8,7 +8,16 @@ import Confirmar from '../../components/Confirmar'
 import Modal from '../../components/Modal'
 import FormularioTarea from './FormularioTarea'
 import SelectorUsuarios from './SelectorUsuarios'
-import { ancestros, fechaMasTardiaDebajo, limiteFecha, porcentajeTarea, type Arbol } from './arbol'
+import {
+  ancestros,
+  fechaMasTardiaDebajo,
+  limiteFecha,
+  cerradasHaciaArriba,
+  porcentajeTarea,
+  subtareasListas,
+  textoReapertura,
+  type Arbol,
+} from './arbol'
 import { asignarEncargados, borrarTarea, editarTarea, listarAvances, quitarEncargado } from './api'
 import { colorEstado, ESTADOS, nombreEstado } from './estados'
 import {
@@ -55,6 +64,7 @@ export default function PanelTarea({
   const [agregando, setAgregando] = useState(false)
   const [nuevos, setNuevos] = useState<string[]>([])
   const [quitando, setQuitando] = useState<UsuarioResumen | null>(null)
+  const [reabriendo, setReabriendo] = useState<EstadoTarea | null>(null)
   const [error, setError] = useState('')
   const [ocupado, setOcupado] = useState(false)
 
@@ -98,8 +108,14 @@ export default function PanelTarea({
     }
   }
 
+  const madresCerradas = cerradasHaciaArriba(arbol, padre)
+
   function cambiarEstado(estado: EstadoTarea) {
     if (estado === tarea.estado) return
+    if (tarea.estado === 'lista' && madresCerradas.length > 0) {
+      setReabriendo(estado)
+      return
+    }
     ejecutar(() => editarTarea(tarea.id, { estado }))
   }
 
@@ -126,7 +142,9 @@ export default function PanelTarea({
             <span className="text-sm font-semibold text-acento shrink-0">{porcentajeTarea(arbol, tarea)}%</span>
           )}
         </div>
-        <div className="grid grid-cols-3 gap-1 p-1 bg-tarjeta border border-borde rounded-xl">
+        <div
+          className={`grid grid-cols-3 gap-1 p-1 bg-tarjeta border border-borde rounded-xl ${editable ? '' : 'opacity-70'}`}
+        >
           {ESTADOS.map((estado) => {
             const activo = tarea.estado === estado
             return (
@@ -136,17 +154,41 @@ export default function PanelTarea({
                 disabled={!editable || ocupado}
                 onClick={() => cambiarEstado(estado)}
                 style={activo ? { background: `${colorEstado[estado]}26`, color: colorEstado[estado] } : undefined}
-                className={`text-xs font-medium rounded-lg py-2 transition ${activo ? '' : 'text-pendiente'} ${editable && !activo ? 'hover:bg-fondo cursor-pointer' : ''} disabled:cursor-default`}
+                className={`text-xs font-medium rounded-lg py-2 transition ${activo ? '' : 'text-pendiente'} ${editable && !activo ? 'hover:bg-fondo cursor-pointer' : ''} ${!editable && !activo ? 'opacity-50' : ''} ${editable ? 'disabled:cursor-wait' : 'cursor-not-allowed'}`}
               >
                 {nombreEstado[estado]}
               </button>
             )
           })}
         </div>
+        {!editable && (
+          <p className="text-xs text-pendiente -mt-1">Solo el líder o los encargados pueden cambiar el estado.</p>
+        )}
+        {subtareasListas(arbol, tarea) && (
+          <div className="border border-lista/40 bg-lista/10 rounded-xl p-4 flex flex-col gap-3">
+            <div>
+              <p className="text-sm font-semibold text-lista">Todas sus subtareas están listas</p>
+              <p className="text-xs text-texto/70">
+                {editable ? '¿La marcas como lista?' : 'Falta que un encargado o el líder la marque como lista.'}
+              </p>
+            </div>
+            {editable && (
+              <div className="flex gap-2">
+                <Boton deshabilitado={ocupado} alHacerClic={() => cambiarEstado('lista')}>
+                  Marcar como lista
+                </Boton>
+                <Boton variante="secundario" deshabilitado={ocupado} alHacerClic={() => cambiarEstado('en_revision')}>
+                  Pedir revisión
+                </Boton>
+              </div>
+            )}
+          </div>
+        )}
         {error && <Aviso tipo="error" texto={error} />}
         <CajaRevision
           tarea={tarea}
           yo={yo}
+          madresCerradas={madresCerradas}
           alCambiar={async () => {
             await alCambiar()
             await recargarAvances()
@@ -225,7 +267,7 @@ export default function PanelTarea({
                     onClick={() => alAbrirUsuario(u.id)}
                     className="flex items-center gap-3 flex-1 min-w-0 text-left hover:text-acento cursor-pointer"
                   >
-                    <Avatar nombre={u.nombre_visible} />
+                    <Avatar usuario={u} />
                     <span className="text-sm truncate">
                       {u.nombre_visible}
                       {u.id === yo.id && <span className="text-pendiente"> (tú)</span>}
@@ -364,6 +406,21 @@ export default function PanelTarea({
         }}
       >
         Dejará de ser encargado de esta tarea. Sus avances se mantienen.
+      </Confirmar>
+
+      <Confirmar
+        abierto={reabriendo !== null}
+        titulo="¿Reabrir esta tarea?"
+        textoBoton="Reabrir"
+        alCerrar={() => setReabriendo(null)}
+        alConfirmar={async () => {
+          if (!reabriendo) return
+          await editarTarea(tarea.id, { estado: reabriendo })
+          await alCambiar()
+        }}
+      >
+        {madresCerradas.length > 0 &&
+          `Esta tarea ya no estará lista, así que ${textoReapertura(madresCerradas)} Quedará registrado en sus avances.`}
       </Confirmar>
 
       <Confirmar

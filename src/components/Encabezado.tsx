@@ -15,7 +15,7 @@ export default function Encabezado() {
         <div className="flex items-center gap-3">
           {usuario && (
             <Link to="/perfil" className="flex items-center gap-2 hover:opacity-80">
-              <Avatar nombre={usuario.nombre_visible} />
+              <Avatar usuario={usuario} />
               <span className="text-sm hidden sm:inline">{usuario.nombre_visible}</span>
             </Link>
           )}

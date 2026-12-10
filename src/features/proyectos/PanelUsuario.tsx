@@ -21,7 +21,7 @@ export default function PanelUsuario({ usuario, rol, arbol, esYo, alAbrirTarea }
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center gap-4">
-        <Avatar nombre={usuario.nombre_visible} grande />
+        <Avatar usuario={usuario} tamano="grande" />
         <div className="min-w-0 flex-1">
           <h2 className="text-xl font-semibold truncate">
             {usuario.nombre_visible}
