@@ -1,77 +1,87 @@
-import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../features/auth/AuthContext'
 import ListaMiembros from '../features/proyectos/ListaMiembros'
 import PanelInvitacion from '../features/proyectos/PanelInvitacion'
-import FormularioProyecto from '../features/proyectos/FormularioProyecto'
-import BorrarProyecto from '../features/proyectos/BorrarProyecto'
+import PanelProyecto from '../features/proyectos/PanelProyecto'
 import EtiquetaRol from '../features/proyectos/EtiquetaRol'
-import {
-  borrarProyecto,
-  editarProyecto,
-  listarMiembros,
-  obtenerCodigo,
-  obtenerProyecto,
-  sacarMiembro,
-} from '../features/proyectos/api'
-import Confirmar from '../components/Confirmar'
+import { listarMiembros, obtenerCodigo, obtenerProyecto } from '../features/proyectos/api'
+import { asignarEncargados, crearTarea, listarTareas } from '../features/tareas/api'
+import { armarArbol, limiteFecha } from '../features/tareas/arbol'
+import { candidatosNuevaTarea, type Yo } from '../features/tareas/permisos'
+import FormularioTarea, { type ValoresTarea } from '../features/tareas/FormularioTarea'
+import PanelTarea from '../features/tareas/PanelTarea'
+import Mapa from '../features/mapa/Mapa'
+import { usePlegados } from '../features/mapa/usePlegados'
+import PanelLateral from '../components/PanelLateral'
 import Cargando from '../components/Cargando'
-import type { MiembroConUsuario, Proyecto as TipoProyecto } from '../types/db'
+import type {
+  MiembroConUsuario,
+  Proyecto as TipoProyecto,
+  TareaConEncargados,
+  UsuarioResumen,
+} from '../types/db'
 
 type Datos = {
   proyecto: TipoProyecto | null
   miembros: MiembroConUsuario[]
   codigo: string | null
+  tareas: TareaConEncargados[]
 }
+
+type Panel = { tipo: 'proyecto' } | { tipo: 'miembros' } | { tipo: 'tarea'; id: string } | null
 
 async function obtenerDatos(id: string, miId: string): Promise<Datos> {
   const proyecto = await obtenerProyecto(id)
-  if (!proyecto) return { proyecto: null, miembros: [], codigo: null }
-  const miembros = await listarMiembros(id)
+  if (!proyecto) return { proyecto: null, miembros: [], codigo: null, tareas: [] }
+  const [miembros, tareas] = await Promise.all([listarMiembros(id), listarTareas(id)])
   const soyLider = miembros.some((m) => m.usuario.id === miId && m.rol === 'lider')
   const codigo = soyLider ? await obtenerCodigo(id) : null
-  return { proyecto, miembros, codigo }
+  return { proyecto, miembros, codigo, tareas }
 }
 
 export default function Proyecto() {
   const { id = '' } = useParams()
+  return <VistaProyecto key={id} id={id} />
+}
+
+function VistaProyecto({ id }: { id: string }) {
   const { sesion } = useAuth()
-  const navigate = useNavigate()
   const miId = sesion?.user.id ?? ''
+  const [datos, setDatos] = useState<Datos | null>(null)
+  const [panel, setPanel] = useState<Panel>(null)
+  const [creandoEn, setCreandoEn] = useState<{ padre: string | null } | null>(null)
+  const { plegados, alternar } = usePlegados(id)
 
-  const [proyecto, setProyecto] = useState<TipoProyecto | null | undefined>(undefined)
-  const [miembros, setMiembros] = useState<MiembroConUsuario[]>([])
-  const [codigo, setCodigo] = useState<string | null>(null)
-  const [editando, setEditando] = useState(false)
-  const [borrando, setBorrando] = useState(false)
-  const [saliendo, setSaliendo] = useState(false)
-
-  function aplicar(datos: Datos) {
-    setMiembros(datos.miembros)
-    setCodigo(datos.codigo)
-    setProyecto(datos.proyecto)
-  }
-
-  async function cargar() {
-    aplicar(await obtenerDatos(id, miId))
-  }
+  const recargar = useCallback(async () => {
+    setDatos(await obtenerDatos(id, miId))
+  }, [id, miId])
 
   useEffect(() => {
     let activo = true
     obtenerDatos(id, miId)
-      .then((datos) => {
-        if (!activo) return
-        setMiembros(datos.miembros)
-        setCodigo(datos.codigo)
-        setProyecto(datos.proyecto)
-      })
-      .catch(() => activo && setProyecto(null))
+      .then((d) => activo && setDatos(d))
+      .catch(() => activo && setDatos({ proyecto: null, miembros: [], codigo: null, tareas: [] }))
     return () => {
       activo = false
     }
   }, [id, miId])
 
-  if (proyecto === undefined) return <Cargando />
+  const arbol = useMemo(() => armarArbol(datos?.tareas ?? []), [datos])
+  const usuarios = useMemo(
+    () => new Map<string, UsuarioResumen>((datos?.miembros ?? []).map((m) => [m.usuario.id, m.usuario])),
+    [datos],
+  )
+  const miRol = datos?.miembros.find((m) => m.usuario.id === miId)?.rol ?? 'agente'
+  const yo = useMemo<Yo>(() => ({ id: miId, esLider: miRol === 'lider' }), [miId, miRol])
+
+  const abrirTarea = useCallback((idTarea: string) => setPanel({ tipo: 'tarea', id: idTarea }), [])
+  const abrirProyecto = useCallback(() => setPanel({ tipo: 'proyecto' }), [])
+  const pedirNuevaTarea = useCallback((padre: string | null) => setCreandoEn({ padre }), [])
+
+  if (datos === null) return <Cargando />
+
+  const { proyecto, miembros, codigo } = datos
 
   if (proyecto === null) {
     return (
@@ -85,116 +95,139 @@ export default function Proyecto() {
     )
   }
 
-  const miRol = miembros.find((m) => m.usuario.id === miId)?.rol ?? 'agente'
-  const soyLider = miRol === 'lider'
+  const tareaAbierta = panel?.tipo === 'tarea' ? arbol.porId.get(panel.id) : undefined
+  const padreNueva = creandoEn?.padre ? (arbol.porId.get(creandoEn.padre) ?? null) : null
+  const opcionesNueva = creandoEn
+    ? candidatosNuevaTarea(yo, padreNueva, [...usuarios.keys()])
+        .map((idU) => usuarios.get(idU))
+        .filter((u): u is UsuarioResumen => Boolean(u))
+    : []
+
+  async function guardarNueva(valores: ValoresTarea) {
+    const idNueva = await crearTarea({
+      proyecto_id: id,
+      padre_id: creandoEn?.padre ?? null,
+      titulo: valores.titulo,
+      descripcion: valores.descripcion,
+      fecha_limite: valores.fecha_limite,
+    })
+    await asignarEncargados(
+      idNueva,
+      valores.encargados.filter((idU) => yo.esLider || idU !== miId),
+    )
+    await recargar()
+    setCreandoEn(null)
+    setPanel({ tipo: 'tarea', id: idNueva })
+  }
+
+  const seleccionada = panel?.tipo === 'tarea' ? panel.id : panel?.tipo === 'proyecto' ? 'proyecto' : null
 
   return (
-    <main className="max-w-5xl mx-auto px-4 py-8 flex flex-col gap-6">
-      <Link to="/perfil" className="text-sm text-pendiente hover:text-texto self-start">
-        ← Mis proyectos
-      </Link>
-
-      <header className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-        <div className="min-w-0">
-          <div className="flex items-center gap-3 flex-wrap">
-            <h1 className="text-3xl font-bold break-words">{proyecto.nombre}</h1>
-            <EtiquetaRol rol={miRol} />
-          </div>
-          {proyecto.descripcion && (
-            <p className="text-texto/70 mt-2 whitespace-pre-line">{proyecto.descripcion}</p>
-          )}
-        </div>
-        {soyLider && (
-          <button
-            type="button"
-            onClick={() => setEditando(true)}
-            className="text-sm text-acento hover:underline cursor-pointer shrink-0"
-          >
-            Editar proyecto
-          </button>
-        )}
-      </header>
-
-      <div className="grid gap-6 lg:grid-cols-3">
-        <section className="lg:col-span-2 min-h-80 border border-dashed border-borde rounded-2xl flex flex-col items-center justify-center gap-2 text-center p-8">
-          <p className="text-lg font-medium">Aquí irá el mapa del proyecto</p>
-          <p className="text-sm text-pendiente">Las tareas y subtareas llegan en la etapa 6.</p>
-        </section>
-
-        <aside className="flex flex-col gap-6">
-          {soyLider && <PanelInvitacion idProyecto={proyecto.id} codigo={codigo} alCambiar={setCodigo} />}
-          <ListaMiembros
-            idProyecto={proyecto.id}
-            miembros={miembros}
-            miId={miId}
-            soyLider={soyLider}
-            alCambiar={cargar}
-          />
-        </aside>
+    <div className="flex flex-col h-[calc(100dvh-3.5rem)]">
+      <div className="flex items-center gap-3 px-4 h-12 border-b border-borde shrink-0">
+        <Link to="/perfil" className="text-pendiente hover:text-texto text-sm shrink-0" title="Mis proyectos">
+          ←
+        </Link>
+        <button
+          type="button"
+          onClick={abrirProyecto}
+          className="font-semibold truncate hover:text-acento cursor-pointer min-w-0"
+        >
+          {proyecto.nombre}
+        </button>
+        <span className="hidden sm:inline">
+          <EtiquetaRol rol={miRol} />
+        </span>
+        <div className="flex-1" />
+        <button
+          type="button"
+          onClick={() => setPanel({ tipo: 'miembros' })}
+          className="text-sm border border-borde rounded-lg px-3 py-1.5 hover:bg-tarjeta cursor-pointer shrink-0"
+        >
+          Miembros ({miembros.length})
+        </button>
       </div>
 
-      <section className="border border-borde rounded-2xl p-5 flex flex-col sm:flex-row gap-3 sm:items-center justify-between">
-        <div>
-          <h2 className="font-semibold">Zona de cuidado</h2>
-          <p className="text-sm text-pendiente">Acciones que no se pueden deshacer fácilmente.</p>
-        </div>
-        <div className="flex gap-3">
-          <button
-            type="button"
-            onClick={() => setSaliendo(true)}
-            className="text-sm border border-borde rounded-lg px-4 py-2 hover:bg-tarjeta cursor-pointer"
-          >
-            Salir del proyecto
-          </button>
-          {soyLider && (
-            <button
-              type="button"
-              onClick={() => setBorrando(true)}
-              className="text-sm border border-red-400/50 text-red-300 rounded-lg px-4 py-2 hover:bg-red-400/10 cursor-pointer"
-            >
-              Borrar proyecto
-            </button>
-          )}
-        </div>
-      </section>
+      <div className="relative flex-1 overflow-hidden">
+        <Mapa
+          proyecto={proyecto}
+          arbol={arbol}
+          usuarios={usuarios}
+          yo={yo}
+          plegados={plegados}
+          seleccionada={seleccionada}
+          alPlegar={alternar}
+          alAbrirTarea={abrirTarea}
+          alAbrirProyecto={abrirProyecto}
+          alCrearTarea={pedirNuevaTarea}
+        />
 
-      <FormularioProyecto
-        abierto={editando}
-        titulo="Editar proyecto"
-        textoBoton="Guardar"
-        nombreInicial={proyecto.nombre}
-        descripcionInicial={proyecto.descripcion ?? ''}
-        alCerrar={() => setEditando(false)}
-        alGuardar={async (nombre, descripcion) => {
-          await editarProyecto(proyecto.id, nombre, descripcion)
-          await cargar()
-          setEditando(false)
-        }}
+        {arbol.porId.size === 0 && (
+          <div className="absolute top-6 left-1/2 -translate-x-1/2 z-10 bg-tarjeta border border-borde rounded-xl px-4 py-2 text-sm text-texto/80 shadow-lg text-center max-w-[90%]">
+            {yo.esLider
+              ? 'Empieza con el botón "+ Tarea" del proyecto.'
+              : 'El líder todavía no crea tareas.'}
+          </div>
+        )}
+
+        {panel?.tipo === 'proyecto' && (
+          <PanelLateral titulo="Proyecto" alCerrar={() => setPanel(null)}>
+            <PanelProyecto proyecto={proyecto} arbol={arbol} miRol={miRol} miId={miId} alCambiar={recargar} />
+          </PanelLateral>
+        )}
+
+        {panel?.tipo === 'miembros' && (
+          <PanelLateral titulo="Miembros" alCerrar={() => setPanel(null)}>
+            <div className="flex flex-col gap-6">
+              {yo.esLider && (
+                <PanelInvitacion
+                  idProyecto={proyecto.id}
+                  codigo={codigo}
+                  alCambiar={(nuevo) => setDatos({ ...datos, codigo: nuevo })}
+                />
+              )}
+              <ListaMiembros
+                idProyecto={proyecto.id}
+                miembros={miembros}
+                miId={miId}
+                soyLider={yo.esLider}
+                alCambiar={recargar}
+              />
+            </div>
+          </PanelLateral>
+        )}
+
+        {tareaAbierta && (
+          <PanelLateral titulo={tareaAbierta.nivel === 0 ? 'Tarea' : 'Subtarea'} alCerrar={() => setPanel(null)}>
+            <PanelTarea
+              key={tareaAbierta.id}
+              tarea={tareaAbierta}
+              arbol={arbol}
+              proyecto={proyecto}
+              usuarios={usuarios}
+              yo={yo}
+              alCambiar={recargar}
+              alAbrirTarea={abrirTarea}
+              alCrearSubtarea={pedirNuevaTarea}
+              alBorrada={() => setPanel(null)}
+            />
+          </PanelLateral>
+        )}
+      </div>
+
+      <FormularioTarea
+        abierto={creandoEn !== null}
+        titulo={padreNueva ? 'Nueva subtarea' : 'Nueva tarea'}
+        contexto={padreNueva ? `Dentro de: ${padreNueva.titulo}` : undefined}
+        textoBoton="Crear"
+        fechaMaxima={limiteFecha(arbol, proyecto, padreNueva)}
+        opcionesEncargados={opcionesNueva}
+        notaEncargados={
+          yo.esLider ? undefined : 'Tú quedas como encargado. Puedes sumar a encargados de la tarea madre.'
+        }
+        alCerrar={() => setCreandoEn(null)}
+        alGuardar={guardarNueva}
       />
-
-      <BorrarProyecto
-        abierto={borrando}
-        nombreProyecto={proyecto.nombre}
-        alCerrar={() => setBorrando(false)}
-        alBorrar={async () => {
-          await borrarProyecto(proyecto.id)
-          navigate('/perfil', { replace: true })
-        }}
-      />
-
-      <Confirmar
-        abierto={saliendo}
-        titulo="¿Salir del proyecto?"
-        textoBoton="Salir"
-        peligro
-        alCerrar={() => setSaliendo(false)}
-        alConfirmar={async () => {
-          await sacarMiembro(proyecto.id, miId)
-          navigate('/perfil', { replace: true })
-        }}
-      >
-        Dejarás de ver este proyecto y se te quitará de tus tareas. Para volver necesitarás un link de invitación.
-      </Confirmar>
-    </main>
+    </div>
   )
 }

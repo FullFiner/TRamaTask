@@ -17,6 +17,7 @@ export type Proyecto = {
   id: string
   nombre: string
   descripcion: string | null
+  fecha_limite: string | null
   creado_por: string | null
   creado_en: string
 }
@@ -40,6 +41,10 @@ export type Tarea = {
   creado_por: string | null
   creado_en: string
   actualizado_en: string
+}
+
+export type TareaConEncargados = Tarea & {
+  encargados: string[]
 }
 
 export type Encargado = {

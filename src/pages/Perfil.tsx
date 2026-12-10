@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../features/auth/AuthContext'
 import MiPerfil from '../features/auth/MiPerfil'
 import TarjetaProyecto from '../features/proyectos/TarjetaProyecto'
-import FormularioProyecto from '../features/proyectos/FormularioProyecto'
+import FormularioProyecto, { type ValoresProyecto } from '../features/proyectos/FormularioProyecto'
 import { crearProyecto, listarMisProyectos } from '../features/proyectos/api'
 import Boton from '../components/Boton'
 import Aviso from '../components/Aviso'
@@ -29,8 +29,8 @@ export default function Perfil() {
     }
   }, [idUsuario])
 
-  async function crear(nombre: string, descripcion: string) {
-    const id = await crearProyecto(nombre, descripcion)
+  async function crear(valores: ValoresProyecto) {
+    const id = await crearProyecto(valores)
     navigate(`/proyecto/${id}`)
   }
 

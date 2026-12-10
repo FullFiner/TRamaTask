@@ -1,0 +1,75 @@
+import { supabase } from '../../lib/supabase'
+import type { EstadoTarea, Tarea, TareaConEncargados } from '../../types/db'
+
+type FilaTarea = Tarea & { encargados: { usuario_id: string }[] }
+
+export type NuevaTarea = {
+  proyecto_id: string
+  padre_id: string | null
+  titulo: string
+  descripcion: string
+  fecha_limite: string
+}
+
+export type CambiosTarea = Partial<{
+  titulo: string
+  descripcion: string | null
+  estado: EstadoTarea
+  fecha_limite: string | null
+}>
+
+export async function listarTareas(idProyecto: string): Promise<TareaConEncargados[]> {
+  const { data, error } = await supabase
+    .from('tareas')
+    .select('*, encargados(usuario_id)')
+    .eq('proyecto_id', idProyecto)
+    .order('creado_en')
+  if (error) throw error
+  return ((data ?? []) as FilaTarea[]).map((t) => ({
+    ...t,
+    encargados: t.encargados.map((e) => e.usuario_id),
+  }))
+}
+
+export async function crearTarea(nueva: NuevaTarea) {
+  const { data, error } = await supabase
+    .from('tareas')
+    .insert({
+      proyecto_id: nueva.proyecto_id,
+      padre_id: nueva.padre_id,
+      titulo: nueva.titulo.trim(),
+      descripcion: nueva.descripcion.trim() || null,
+      fecha_limite: nueva.fecha_limite || null,
+    })
+    .select('id')
+    .single<{ id: string }>()
+  if (error) throw error
+  return data.id
+}
+
+export async function editarTarea(id: string, cambios: CambiosTarea) {
+  const { error } = await supabase.from('tareas').update(cambios).eq('id', id)
+  if (error) throw error
+}
+
+export async function borrarTarea(id: string) {
+  const { error } = await supabase.from('tareas').delete().eq('id', id)
+  if (error) throw error
+}
+
+export async function asignarEncargados(idTarea: string, idsUsuarios: string[]) {
+  if (idsUsuarios.length === 0) return
+  const { error } = await supabase
+    .from('encargados')
+    .insert(idsUsuarios.map((usuario_id) => ({ tarea_id: idTarea, usuario_id })))
+  if (error) throw error
+}
+
+export async function quitarEncargado(idTarea: string, idUsuario: string) {
+  const { error } = await supabase
+    .from('encargados')
+    .delete()
+    .eq('tarea_id', idTarea)
+    .eq('usuario_id', idUsuario)
+  if (error) throw error
+}

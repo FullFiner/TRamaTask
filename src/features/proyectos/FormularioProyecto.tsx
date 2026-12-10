@@ -4,14 +4,21 @@ import Campo from '../../components/Campo'
 import Boton from '../../components/Boton'
 import Aviso from '../../components/Aviso'
 import { mensajeError } from '../../lib/mensajeError'
+import { formatearFecha } from '../../lib/fechas'
+
+export type ValoresProyecto = {
+  nombre: string
+  descripcion: string
+  fecha_limite: string
+}
 
 type Props = {
   abierto: boolean
   titulo: string
   textoBoton: string
-  nombreInicial?: string
-  descripcionInicial?: string
-  alGuardar: (nombre: string, descripcion: string) => Promise<void>
+  iniciales?: Partial<ValoresProyecto>
+  fechaMinima?: string | null
+  alGuardar: (valores: ValoresProyecto) => Promise<void>
   alCerrar: () => void
 }
 
@@ -20,16 +27,10 @@ export default function FormularioProyecto(props: Props) {
   return <Contenido {...props} />
 }
 
-function Contenido({
-  titulo,
-  textoBoton,
-  nombreInicial = '',
-  descripcionInicial = '',
-  alGuardar,
-  alCerrar,
-}: Props) {
-  const [nombre, setNombre] = useState(nombreInicial)
-  const [descripcion, setDescripcion] = useState(descripcionInicial)
+function Contenido({ titulo, textoBoton, iniciales, fechaMinima, alGuardar, alCerrar }: Props) {
+  const [nombre, setNombre] = useState(iniciales?.nombre ?? '')
+  const [descripcion, setDescripcion] = useState(iniciales?.descripcion ?? '')
+  const [fecha, setFecha] = useState(iniciales?.fecha_limite ?? '')
   const [error, setError] = useState('')
   const [enviando, setEnviando] = useState(false)
 
@@ -39,10 +40,14 @@ function Contenido({
       setError('Ponle un nombre al proyecto.')
       return
     }
+    if (fechaMinima && fecha && fecha < fechaMinima) {
+      setError(`Hay tareas que vencen el ${formatearFecha(fechaMinima)}. La entrega no puede ser antes.`)
+      return
+    }
     setError('')
     setEnviando(true)
     try {
-      await alGuardar(nombre, descripcion)
+      await alGuardar({ nombre, descripcion, fecha_limite: fecha })
     } catch (err) {
       setError(mensajeError(err))
       setEnviando(false)
@@ -61,6 +66,26 @@ function Contenido({
           maximo={500}
           marcador="¿De qué se trata el trabajo?"
         />
+        <div className="flex items-end gap-2">
+          <div className="flex-1">
+            <Campo
+              etiqueta="Fecha de entrega (opcional)"
+              tipo="date"
+              valor={fecha}
+              alCambiar={setFecha}
+              ayuda={fechaMinima ? `Mínimo: ${formatearFecha(fechaMinima)} (por sus tareas).` : undefined}
+            />
+          </div>
+          {fecha && (
+            <button
+              type="button"
+              onClick={() => setFecha('')}
+              className={`text-xs text-pendiente hover:text-texto cursor-pointer ${fechaMinima ? 'mb-8' : 'mb-3'}`}
+            >
+              Quitar
+            </button>
+          )}
+        </div>
         {error && <Aviso tipo="error" texto={error} />}
         <div className="flex gap-3 justify-end">
           <Boton variante="secundario" anchoCompleto={false} alHacerClic={alCerrar}>

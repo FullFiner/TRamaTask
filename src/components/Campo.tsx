@@ -2,13 +2,15 @@ import { useId, useState } from 'react'
 
 type Props = {
   etiqueta: string
-  tipo?: 'text' | 'email' | 'password'
+  tipo?: 'text' | 'email' | 'password' | 'date'
   valor: string
   alCambiar: (valor: string) => void
   autoComplete?: string
   marcador?: string
   filas?: number
   maximo?: number
+  fechaMaxima?: string
+  ayuda?: string
 }
 
 const estiloCasilla =
@@ -23,6 +25,8 @@ export default function Campo({
   marcador,
   filas,
   maximo,
+  fechaMaxima,
+  ayuda,
 }: Props) {
   const id = useId()
   const [visible, setVisible] = useState(false)
@@ -54,7 +58,8 @@ export default function Campo({
             autoComplete={autoComplete}
             placeholder={marcador}
             maxLength={maximo}
-            className={estiloCasilla}
+            max={fechaMaxima}
+            className={`${estiloCasilla} ${tipo === 'date' ? '[color-scheme:dark]' : ''}`}
           />
           {esClave && (
             <button
@@ -67,6 +72,7 @@ export default function Campo({
           )}
         </div>
       )}
+      {ayuda && <p className="text-xs text-pendiente">{ayuda}</p>}
     </div>
   )
 }

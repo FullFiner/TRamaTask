@@ -1,20 +1,29 @@
 import { supabase } from '../../lib/supabase'
 import type { InfoInvitacion, MiembroConUsuario, MiProyecto, Proyecto, Rol } from '../../types/db'
+import type { ValoresProyecto } from './FormularioProyecto'
+
+function limpiar(valores: ValoresProyecto) {
+  return {
+    nombre: valores.nombre.trim(),
+    descripcion: valores.descripcion.trim() || null,
+    fecha_limite: valores.fecha_limite || null,
+  }
+}
 
 export async function listarMisProyectos(idUsuario: string) {
   const { data, error } = await supabase
     .from('miembros')
-    .select('rol, proyecto:proyectos(id, nombre, descripcion, creado_por, creado_en, miembros(count))')
+    .select('rol, proyecto:proyectos(id, nombre, descripcion, fecha_limite, creado_por, creado_en, miembros(count))')
     .eq('usuario_id', idUsuario)
   if (error) throw error
   const filas = (data ?? []) as unknown as MiProyecto[]
   return filas.sort((a, b) => b.proyecto.creado_en.localeCompare(a.proyecto.creado_en))
 }
 
-export async function crearProyecto(nombre: string, descripcion: string) {
+export async function crearProyecto(valores: ValoresProyecto) {
   const { data, error } = await supabase
     .from('proyectos')
-    .insert({ nombre: nombre.trim(), descripcion: descripcion.trim() || null })
+    .insert(limpiar(valores))
     .select('id')
     .single<{ id: string }>()
   if (error) throw error
@@ -27,11 +36,8 @@ export async function obtenerProyecto(id: string) {
   return data
 }
 
-export async function editarProyecto(id: string, nombre: string, descripcion: string) {
-  const { error } = await supabase
-    .from('proyectos')
-    .update({ nombre: nombre.trim(), descripcion: descripcion.trim() || null })
-    .eq('id', id)
+export async function editarProyecto(id: string, valores: ValoresProyecto) {
+  const { error } = await supabase.from('proyectos').update(limpiar(valores)).eq('id', id)
   if (error) throw error
 }
 

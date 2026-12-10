@@ -1,0 +1,25 @@
+.mapa .react-flow {
+  color-scheme: dark;
+  --xy-background-color: #0B1020;
+  --xy-node-background-color: transparent;
+  --xy-node-border: none;
+  --xy-node-boxshadow-hover: none;
+  --xy-node-boxshadow-selected: none;
+  --xy-controls-button-background-color: #141B31;
+  --xy-controls-button-background-color-hover: #1C2442;
+  --xy-controls-button-color: #E8ECF8;
+  --xy-controls-button-color-hover: #FFFFFF;
+  --xy-controls-button-border-color: #26304D;
+  --xy-controls-box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  --xy-attribution-background-color: transparent;
+}
+
+.mapa .react-flow__attribution a {
+  color: #8B97AA;
+}
+
+.mapa .react-flow__node {
+  padding: 0;
+  border: none;
+  background: transparent;
+}
