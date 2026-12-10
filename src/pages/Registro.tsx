@@ -9,6 +9,7 @@ import { traducirError } from '../features/auth/errores'
 
 export default function Registro() {
   const [nombre, setNombre] = useState('')
+  const [apodo, setApodo] = useState('')
   const [correo, setCorreo] = useState('')
   const [clave, setClave] = useState('')
   const [repetirClave, setRepetirClave] = useState('')
@@ -17,7 +18,7 @@ export default function Registro() {
   const [enviando, setEnviando] = useState(false)
 
   function validar() {
-    if (!nombre.trim()) return 'Escribe tu nombre.'
+    if (!nombre.trim()) return 'Escribe tu nombre real.'
     if (!correo.trim()) return 'Escribe tu correo.'
     if (clave.length < 6) return 'La contraseña debe tener al menos 6 caracteres.'
     if (clave !== repetirClave) return 'Las contraseñas no coinciden.'
@@ -39,7 +40,7 @@ export default function Registro() {
     const { data, error } = await supabase.auth.signUp({
       email: correo.trim(),
       password: clave,
-      options: { data: { nombre: nombre.trim() } },
+      options: { data: { nombre: nombre.trim(), apodo: apodo.trim() } },
     })
     setEnviando(false)
 
@@ -55,7 +56,8 @@ export default function Registro() {
   return (
     <TarjetaAuth subtitulo="Crea tu cuenta para empezar a organizar">
       <form onSubmit={enviar} className="flex flex-col gap-4">
-        <Campo etiqueta="Nombre" valor={nombre} alCambiar={setNombre} autoComplete="name" />
+        <Campo etiqueta="Nombre real" valor={nombre} alCambiar={setNombre} autoComplete="name" />
+        <Campo etiqueta="Apodo (opcional)" valor={apodo} alCambiar={setApodo} autoComplete="nickname" />
         <Campo etiqueta="Correo" tipo="email" valor={correo} alCambiar={setCorreo} autoComplete="email" />
         <Campo etiqueta="Contraseña" tipo="password" valor={clave} alCambiar={setClave} autoComplete="new-password" />
         <Campo etiqueta="Repetir contraseña" tipo="password" valor={repetirClave} alCambiar={setRepetirClave} autoComplete="new-password" />
