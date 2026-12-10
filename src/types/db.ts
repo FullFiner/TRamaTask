@@ -56,6 +56,31 @@ export type Avance = {
   creado_en: string
 }
 
+export type Invitacion = {
+  proyecto_id: string
+  codigo: string
+  creado_en: string
+}
+
+export type InfoInvitacion = {
+  proyecto_id: string
+  nombre: string
+  ya_miembro: boolean
+}
+
+export type UsuarioResumen = Pick<Usuario, 'id' | 'nombre' | 'apodo' | 'nombre_visible' | 'foto_url'>
+
+export type MiembroConUsuario = {
+  rol: Rol
+  unido_en: string
+  usuario: UsuarioResumen
+}
+
+export type MiProyecto = {
+  rol: Rol
+  proyecto: Proyecto & { miembros: { count: number }[] }
+}
+
 export type Notificacion = {
   id: string
   destinatario_id: string

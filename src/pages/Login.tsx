@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import TarjetaAuth from '../components/TarjetaAuth'
 import Campo from '../components/Campo'
 import Boton from '../components/Boton'
@@ -8,6 +8,8 @@ import { supabase } from '../lib/supabase'
 import { traducirError } from '../features/auth/errores'
 
 export default function Login() {
+  const location = useLocation()
+  const vieneDeInvitacion = (location.state as { desde?: string } | null)?.desde?.startsWith('/unirse/')
   const [correo, setCorreo] = useState('')
   const [clave, setClave] = useState('')
   const [error, setError] = useState('')
@@ -25,7 +27,7 @@ export default function Login() {
   }
 
   return (
-    <TarjetaAuth subtitulo="Inicia sesión para ver tus proyectos">
+    <TarjetaAuth subtitulo={vieneDeInvitacion ? "Inicia sesión para aceptar la invitación" : "Inicia sesión para ver tus proyectos"}>
       <form onSubmit={enviar} className="flex flex-col gap-4">
         <Campo etiqueta="Correo" tipo="email" valor={correo} alCambiar={setCorreo} autoComplete="email" />
         <Campo etiqueta="Contraseña" tipo="password" valor={clave} alCambiar={setClave} autoComplete="current-password" />
@@ -38,7 +40,7 @@ export default function Login() {
       </form>
       <p className="text-sm text-center text-pendiente mt-6">
         ¿No tienes cuenta?{' '}
-        <Link to="/registro" className="text-acento hover:underline">
+        <Link to="/registro" state={location.state} className="text-acento hover:underline">
           Regístrate
         </Link>
       </p>

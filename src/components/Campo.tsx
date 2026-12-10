@@ -6,9 +6,24 @@ type Props = {
   valor: string
   alCambiar: (valor: string) => void
   autoComplete?: string
+  marcador?: string
+  filas?: number
+  maximo?: number
 }
 
-export default function Campo({ etiqueta, tipo = 'text', valor, alCambiar, autoComplete }: Props) {
+const estiloCasilla =
+  'w-full bg-fondo border border-borde rounded-lg px-3 py-2.5 text-texto placeholder:text-pendiente/70 outline-none focus:border-acento focus:ring-2 focus:ring-acento/30 transition'
+
+export default function Campo({
+  etiqueta,
+  tipo = 'text',
+  valor,
+  alCambiar,
+  autoComplete,
+  marcador,
+  filas,
+  maximo,
+}: Props) {
   const id = useId()
   const [visible, setVisible] = useState(false)
   const esClave = tipo === 'password'
@@ -19,25 +34,39 @@ export default function Campo({ etiqueta, tipo = 'text', valor, alCambiar, autoC
       <label htmlFor={id} className="text-sm text-texto/80">
         {etiqueta}
       </label>
-      <div className="relative">
-        <input
+      {filas ? (
+        <textarea
           id={id}
-          type={tipoReal}
+          rows={filas}
           value={valor}
           onChange={(e) => alCambiar(e.target.value)}
-          autoComplete={autoComplete}
-          className="w-full bg-fondo border border-borde rounded-lg px-3 py-2.5 text-texto placeholder:text-pendiente outline-none focus:border-acento focus:ring-2 focus:ring-acento/30 transition"
+          placeholder={marcador}
+          maxLength={maximo}
+          className={`${estiloCasilla} resize-none`}
         />
-        {esClave && (
-          <button
-            type="button"
-            onClick={() => setVisible(!visible)}
-            className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-pendiente hover:text-texto px-2 py-1 cursor-pointer"
-          >
-            {visible ? 'Ocultar' : 'Mostrar'}
-          </button>
-        )}
-      </div>
+      ) : (
+        <div className="relative">
+          <input
+            id={id}
+            type={tipoReal}
+            value={valor}
+            onChange={(e) => alCambiar(e.target.value)}
+            autoComplete={autoComplete}
+            placeholder={marcador}
+            maxLength={maximo}
+            className={estiloCasilla}
+          />
+          {esClave && (
+            <button
+              type="button"
+              onClick={() => setVisible(!visible)}
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-pendiente hover:text-texto px-2 py-1 cursor-pointer"
+            >
+              {visible ? 'Ocultar' : 'Mostrar'}
+            </button>
+          )}
+        </div>
+      )}
     </div>
   )
 }

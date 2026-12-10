@@ -3,6 +3,7 @@ import Login from './pages/Login'
 import Registro from './pages/Registro'
 import Perfil from './pages/Perfil'
 import Proyecto from './pages/Proyecto'
+import Unirse from './pages/Unirse'
 import RutaPrivada from './features/auth/RutaPrivada'
 import RutaPublica from './features/auth/RutaPublica'
 
@@ -17,6 +18,7 @@ export default function App() {
       <Route element={<RutaPrivada />}>
         <Route path="/perfil" element={<Perfil />} />
         <Route path="/proyecto/:id" element={<Proyecto />} />
+        <Route path="/unirse/:codigo" element={<Unirse />} />
       </Route>
       <Route path="*" element={<Navigate to="/perfil" replace />} />
     </Routes>
