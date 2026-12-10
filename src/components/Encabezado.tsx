@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useUsuario } from '../features/auth/UsuarioContext'
 import Avatar from './Avatar'
+import Campana from '../features/avisos/Campana'
 
 export default function Encabezado() {
   const { usuario } = useUsuario()
@@ -13,6 +14,7 @@ export default function Encabezado() {
           Trama<span className="text-acento">task</span>
         </Link>
         <div className="flex items-center gap-3">
+          <Campana />
           {usuario && (
             <Link to="/perfil" className="flex items-center gap-2 hover:opacity-80">
               <Avatar usuario={usuario} />

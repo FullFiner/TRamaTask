@@ -23,6 +23,8 @@ const etiquetas: Record<Exclude<TipoAvance, 'nota'>, { texto: string; estilo: st
   cambios: { texto: 'Pidió cambios', estilo: 'text-revision bg-revision/10 border-revision/30' },
   devolucion: { texto: 'Devolvió la tarea', estilo: 'text-red-300 bg-red-400/10 border-red-400/30' },
   reapertura: { texto: 'Se reabrió', estilo: 'text-pendiente bg-pendiente/10 border-pendiente/30' },
+  revision_pedida: { texto: 'Pidió revisión', estilo: 'text-revision bg-revision/10 border-revision/30' },
+  comentario: { texto: 'Comentó la revisión', estilo: 'text-acento bg-acento/10 border-acento/30' },
 }
 
 export default function Avances({ idTarea, avances, usuarios, miId, puedeEscribir, alCambiar }: Props) {

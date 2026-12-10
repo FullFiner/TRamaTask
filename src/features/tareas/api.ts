@@ -1,7 +1,7 @@
 import { supabase } from '../../lib/supabase'
-import type { Avance, EstadoTarea, Tarea, TareaConEncargados } from '../../types/db'
+import type { Avance, DestinoRevision, EstadoTarea, Tarea, TareaConEncargados } from '../../types/db'
 
-type FilaTarea = Tarea & { encargados: { usuario_id: string }[] }
+type FilaTarea = Tarea & { encargados: { usuario_id: string }[]; revisores: { usuario_id: string }[] }
 
 export type NuevaTarea = {
   proyecto_id: string
@@ -21,13 +21,14 @@ export type CambiosTarea = Partial<{
 export async function listarTareas(idProyecto: string): Promise<TareaConEncargados[]> {
   const { data, error } = await supabase
     .from('tareas')
-    .select('*, encargados(usuario_id)')
+    .select('*, encargados(usuario_id), revisores(usuario_id)')
     .eq('proyecto_id', idProyecto)
     .order('creado_en')
   if (error) throw error
   return ((data ?? []) as FilaTarea[]).map((t) => ({
     ...t,
     encargados: t.encargados.map((e) => e.usuario_id),
+    revisores: t.revisores.map((r) => r.usuario_id),
   }))
 }
 
@@ -84,6 +85,26 @@ export async function aprobarTarea(idTarea: string, comentario: string) {
 
 export async function devolverTarea(idTarea: string, comentario: string) {
   const { error } = await supabase.rpc('devolver_tarea', { p_tarea: idTarea, p_comentario: comentario })
+  if (error) throw error
+}
+
+export async function pedirRevision(
+  idTarea: string,
+  destino: DestinoRevision,
+  usuarios: string[],
+  mensaje: string,
+) {
+  const { error } = await supabase.rpc('pedir_revision', {
+    p_tarea: idTarea,
+    p_destino: destino,
+    p_usuarios: usuarios,
+    p_mensaje: mensaje.trim() || null,
+  })
+  if (error) throw error
+}
+
+export async function comentarRevision(idTarea: string, nota: string) {
+  const { error } = await supabase.rpc('comentar_revision', { p_tarea: idTarea, p_nota: nota })
   if (error) throw error
 }
 

@@ -2,7 +2,15 @@ export type Rol = 'lider' | 'agente'
 
 export type EstadoTarea = 'pendiente' | 'en_revision' | 'lista'
 
-export type TipoNotificacion = 'tarea_lista' | 'revision_pedida' | 'tarea_devuelta' | 'encargado_asignado'
+export type TipoNotificacion =
+  | 'tarea_lista'
+  | 'revision_pedida'
+  | 'tarea_devuelta'
+  | 'encargado_asignado'
+  | 'tarea_aprobada'
+  | 'cambios_pedidos'
+  | 'tarea_reabierta'
+  | 'nuevo_comentario'
 
 export type Usuario = {
   id: string
@@ -45,6 +53,7 @@ export type Tarea = {
 
 export type TareaConEncargados = Tarea & {
   encargados: string[]
+  revisores: string[]
 }
 
 export type Encargado = {
@@ -53,7 +62,14 @@ export type Encargado = {
   asignado_en: string
 }
 
-export type TipoAvance = 'nota' | 'aprobacion' | 'cambios' | 'devolucion' | 'reapertura'
+export type TipoAvance =
+  | 'nota'
+  | 'aprobacion'
+  | 'cambios'
+  | 'devolucion'
+  | 'reapertura'
+  | 'revision_pedida'
+  | 'comentario'
 
 export type Avance = {
   id: string
@@ -93,7 +109,12 @@ export type Notificacion = {
   id: string
   destinatario_id: string
   tarea_id: string | null
+  proyecto_id: string | null
+  actor_id: string | null
   tipo: TipoNotificacion
+  mensaje: string | null
   leida: boolean
   creado_en: string
 }
+
+export type DestinoRevision = 'lideres' | 'todos' | 'personas'

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../features/auth/AuthContext'
 import ListaMiembros from '../features/proyectos/ListaMiembros'
 import PanelInvitacion from '../features/proyectos/PanelInvitacion'
@@ -20,6 +20,7 @@ import Cargando from '../components/Cargando'
 import type {
   MiembroConUsuario,
   Proyecto as TipoProyecto,
+  Rol,
   TareaConEncargados,
   UsuarioResumen,
 } from '../types/db'
@@ -55,10 +56,19 @@ export default function Proyecto() {
 function VistaProyecto({ id }: { id: string }) {
   const { sesion } = useAuth()
   const miId = sesion?.user.id ?? ''
+  const ubicacion = useLocation()
+  const [parametros] = useSearchParams()
+  const tareaPedida = parametros.get('tarea')
   const [datos, setDatos] = useState<Datos | null>(null)
-  const [panel, setPanel] = useState<Panel>(null)
+  const [panel, setPanel] = useState<Panel>(tareaPedida ? { tipo: 'tarea', id: tareaPedida } : null)
+  const [visita, setVisita] = useState(ubicacion.key)
   const [creandoEn, setCreandoEn] = useState<{ padre: string | null } | null>(null)
   const { plegados, alternar } = usePlegados(id)
+
+  if (visita !== ubicacion.key) {
+    setVisita(ubicacion.key)
+    if (tareaPedida) setPanel({ tipo: 'tarea', id: tareaPedida })
+  }
 
   const recargar = useCallback(async () => {
     setDatos(await obtenerDatos(id, miId))
@@ -72,11 +82,15 @@ function VistaProyecto({ id }: { id: string }) {
     return () => {
       activo = false
     }
-  }, [id, miId])
+  }, [id, miId, visita])
 
   const arbol = useMemo(() => armarArbol(datos?.tareas ?? []), [datos])
   const usuarios = useMemo(
     () => new Map<string, UsuarioResumen>((datos?.miembros ?? []).map((m) => [m.usuario.id, m.usuario])),
+    [datos],
+  )
+  const roles = useMemo(
+    () => new Map<string, Rol>((datos?.miembros ?? []).map((m) => [m.usuario.id, m.rol])),
     [datos],
   )
   const miRol = datos?.miembros.find((m) => m.usuario.id === miId)?.rol ?? 'agente'
@@ -238,6 +252,7 @@ function VistaProyecto({ id }: { id: string }) {
                 arbol={arbol}
                 proyecto={proyecto}
                 usuarios={usuarios}
+                roles={roles}
                 yo={yo}
                 alCambiar={recargar}
                 alAbrirTarea={abrirTarea}

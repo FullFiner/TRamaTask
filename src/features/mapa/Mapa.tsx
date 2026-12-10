@@ -139,24 +139,29 @@ function Lienzo({
   )
 
   useEffect(() => {
-    if (!inicializado || encuadrado.current) return
-    encuadrado.current = true
-    fitView({ padding: 0.15, maxZoom: 1 })
-  }, [inicializado, fitView])
+    if (!inicializado) return
+    const centro = seleccionada ? centros.get(seleccionada) : undefined
+    const ancho = contenedor.current?.clientWidth ?? 0
+    const sePuedeCentrar = centro !== undefined && ancho >= ANCHO_ESCRITORIO
 
-  useEffect(() => {
+    if (!encuadrado.current) {
+      encuadrado.current = true
+      ultimaCentrada.current = seleccionada
+      if (sePuedeCentrar) setCenter(centro.x + ANCHO_PANEL / 2, centro.y, { zoom: 1 })
+      else fitView({ padding: 0.15, maxZoom: 1 })
+      return
+    }
+
     if (!seleccionada) {
       ultimaCentrada.current = null
       return
     }
-    if (!encuadrado.current || ultimaCentrada.current === seleccionada) return
+    if (ultimaCentrada.current === seleccionada) return
     ultimaCentrada.current = seleccionada
-    const centro = centros.get(seleccionada)
-    const ancho = contenedor.current?.clientWidth ?? 0
-    if (!centro || ancho < ANCHO_ESCRITORIO) return
+    if (!sePuedeCentrar) return
     const zoom = Math.max(getZoom(), ZOOM_MINIMO_LECTURA)
     setCenter(centro.x + ANCHO_PANEL / 2 / zoom, centro.y, { zoom, duration: 450 })
-  }, [seleccionada, centros, getZoom, setCenter])
+  }, [inicializado, seleccionada, centros, fitView, getZoom, setCenter])
 
   return (
     <div ref={contenedor} className="mapa absolute inset-0">

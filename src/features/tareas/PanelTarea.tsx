@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import Avances from './Avances'
 import CajaRevision from './CajaRevision'
+import PedirRevision from './PedirRevision'
 import Avatar from '../../components/Avatar'
 import Aviso from '../../components/Aviso'
 import Boton from '../../components/Boton'
@@ -30,13 +31,14 @@ import {
 } from './permisos'
 import { estaVencida, formatearFecha } from '../../lib/fechas'
 import { mensajeError } from '../../lib/mensajeError'
-import type { Avance, EstadoTarea, Proyecto, TareaConEncargados, UsuarioResumen } from '../../types/db'
+import type { Avance, EstadoTarea, Proyecto, Rol, TareaConEncargados, UsuarioResumen } from '../../types/db'
 
 type Props = {
   tarea: TareaConEncargados
   arbol: Arbol
   proyecto: Proyecto
   usuarios: Map<string, UsuarioResumen>
+  roles: Map<string, Rol>
   yo: Yo
   alCambiar: () => Promise<void>
   alAbrirTarea: (id: string) => void
@@ -50,6 +52,7 @@ export default function PanelTarea({
   arbol,
   proyecto,
   usuarios,
+  roles,
   yo,
   alCambiar,
   alAbrirTarea,
@@ -65,6 +68,7 @@ export default function PanelTarea({
   const [nuevos, setNuevos] = useState<string[]>([])
   const [quitando, setQuitando] = useState<UsuarioResumen | null>(null)
   const [reabriendo, setReabriendo] = useState<EstadoTarea | null>(null)
+  const [pidiendo, setPidiendo] = useState(false)
   const [error, setError] = useState('')
   const [ocupado, setOcupado] = useState(false)
 
@@ -112,6 +116,10 @@ export default function PanelTarea({
 
   function cambiarEstado(estado: EstadoTarea) {
     if (estado === tarea.estado) return
+    if (estado === 'en_revision') {
+      setPidiendo(true)
+      return
+    }
     if (tarea.estado === 'lista' && madresCerradas.length > 0) {
       setReabriendo(estado)
       return
@@ -188,7 +196,9 @@ export default function PanelTarea({
         <CajaRevision
           tarea={tarea}
           yo={yo}
+          usuarios={usuarios}
           madresCerradas={madresCerradas}
+          alPedirDeNuevo={() => setPidiendo(true)}
           alCambiar={async () => {
             await alCambiar()
             await recargarAvances()
@@ -407,6 +417,24 @@ export default function PanelTarea({
       >
         Dejará de ser encargado de esta tarea. Sus avances se mantienen.
       </Confirmar>
+
+      <PedirRevision
+        abierto={pidiendo}
+        tarea={tarea}
+        usuarios={usuarios}
+        roles={roles}
+        yo={yo}
+        advertencia={
+          tarea.estado === 'lista' && madresCerradas.length > 0
+            ? `Esta tarea ya no estará lista, así que ${textoReapertura(madresCerradas)}`
+            : undefined
+        }
+        alCerrar={() => setPidiendo(false)}
+        alEnviar={async () => {
+          await alCambiar()
+          await recargarAvances()
+        }}
+      />
 
       <Confirmar
         abierto={reabriendo !== null}

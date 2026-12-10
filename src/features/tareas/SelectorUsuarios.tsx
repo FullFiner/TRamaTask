@@ -5,9 +5,10 @@ type Props = {
   opciones: UsuarioResumen[]
   elegidos: string[]
   alCambiar: (ids: string[]) => void
+  etiquetas?: Map<string, string>
 }
 
-export default function SelectorUsuarios({ opciones, elegidos, alCambiar }: Props) {
+export default function SelectorUsuarios({ opciones, elegidos, alCambiar, etiquetas }: Props) {
   function alternar(id: string) {
     alCambiar(elegidos.includes(id) ? elegidos.filter((e) => e !== id) : [...elegidos, id])
   }
@@ -25,6 +26,7 @@ export default function SelectorUsuarios({ opciones, elegidos, alCambiar }: Prop
             >
               <Avatar usuario={u} />
               <span className="text-sm flex-1 truncate">{u.nombre_visible}</span>
+              {etiquetas?.get(u.id) && <span className="text-xs text-pendiente">{etiquetas.get(u.id)}</span>}
               <span
                 className={`w-5 h-5 rounded border flex items-center justify-center text-xs ${marcado ? 'bg-acento border-acento text-fondo' : 'border-borde'}`}
               >
