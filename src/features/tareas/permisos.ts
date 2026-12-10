@@ -22,6 +22,14 @@ export function puedeBorrar(yo: Yo, tarea: TareaConEncargados) {
   return yo.esLider || (tarea.nivel > 0 && tarea.creado_por === yo.id)
 }
 
+export function puedeRevisar(yo: Yo, tarea: TareaConEncargados) {
+  return tarea.estado === 'en_revision' && (yo.esLider || !esEncargado(yo, tarea))
+}
+
+export function puedeDevolverLista(yo: Yo, tarea: TareaConEncargados) {
+  return tarea.estado === 'lista' && yo.esLider
+}
+
 export function puedeQuitarEncargados(yo: Yo) {
   return yo.esLider
 }

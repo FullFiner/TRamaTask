@@ -4,6 +4,7 @@ import { useAuth } from '../features/auth/AuthContext'
 import ListaMiembros from '../features/proyectos/ListaMiembros'
 import PanelInvitacion from '../features/proyectos/PanelInvitacion'
 import PanelProyecto from '../features/proyectos/PanelProyecto'
+import PanelUsuario from '../features/proyectos/PanelUsuario'
 import EtiquetaRol from '../features/proyectos/EtiquetaRol'
 import { listarMiembros, obtenerCodigo, obtenerProyecto } from '../features/proyectos/api'
 import { asignarEncargados, crearTarea, listarTareas } from '../features/tareas/api'
@@ -29,7 +30,12 @@ type Datos = {
   tareas: TareaConEncargados[]
 }
 
-type Panel = { tipo: 'proyecto' } | { tipo: 'miembros' } | { tipo: 'tarea'; id: string } | null
+type Panel =
+  | { tipo: 'proyecto' }
+  | { tipo: 'miembros' }
+  | { tipo: 'tarea'; id: string }
+  | { tipo: 'usuario'; id: string }
+  | null
 
 async function obtenerDatos(id: string, miId: string): Promise<Datos> {
   const proyecto = await obtenerProyecto(id)
@@ -77,6 +83,7 @@ function VistaProyecto({ id }: { id: string }) {
 
   const abrirTarea = useCallback((idTarea: string) => setPanel({ tipo: 'tarea', id: idTarea }), [])
   const abrirProyecto = useCallback(() => setPanel({ tipo: 'proyecto' }), [])
+  const abrirUsuario = useCallback((idUsuario: string) => setPanel({ tipo: 'usuario', id: idUsuario }), [])
   const pedirNuevaTarea = useCallback((padre: string | null) => setCreandoEn({ padre }), [])
 
   if (datos === null) return <Cargando />
@@ -96,6 +103,7 @@ function VistaProyecto({ id }: { id: string }) {
   }
 
   const tareaAbierta = panel?.tipo === 'tarea' ? arbol.porId.get(panel.id) : undefined
+  const usuarioAbierto = panel?.tipo === 'usuario' ? usuarios.get(panel.id) : undefined
   const padreNueva = creandoEn?.padre ? (arbol.porId.get(creandoEn.padre) ?? null) : null
   const opcionesNueva = creandoEn
     ? candidatosNuevaTarea(yo, padreNueva, [...usuarios.keys()])
@@ -192,8 +200,21 @@ function VistaProyecto({ id }: { id: string }) {
                 miId={miId}
                 soyLider={yo.esLider}
                 alCambiar={recargar}
+                alAbrirUsuario={abrirUsuario}
               />
             </div>
+          </PanelLateral>
+        )}
+
+        {usuarioAbierto && (
+          <PanelLateral titulo="Miembro" alCerrar={() => setPanel(null)}>
+            <PanelUsuario
+              usuario={usuarioAbierto}
+              rol={miembros.find((m) => m.usuario.id === usuarioAbierto.id)?.rol ?? null}
+              arbol={arbol}
+              esYo={usuarioAbierto.id === miId}
+              alAbrirTarea={abrirTarea}
+            />
           </PanelLateral>
         )}
 
@@ -209,6 +230,7 @@ function VistaProyecto({ id }: { id: string }) {
               alCambiar={recargar}
               alAbrirTarea={abrirTarea}
               alCrearSubtarea={pedirNuevaTarea}
+              alAbrirUsuario={abrirUsuario}
               alBorrada={() => setPanel(null)}
             />
           </PanelLateral>

@@ -1,4 +1,6 @@
-import { useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import Avances from './Avances'
+import CajaRevision from './CajaRevision'
 import Avatar from '../../components/Avatar'
 import Aviso from '../../components/Aviso'
 import Boton from '../../components/Boton'
@@ -7,7 +9,7 @@ import Modal from '../../components/Modal'
 import FormularioTarea from './FormularioTarea'
 import SelectorUsuarios from './SelectorUsuarios'
 import { ancestros, fechaMasTardiaDebajo, limiteFecha, porcentajeTarea, type Arbol } from './arbol'
-import { asignarEncargados, borrarTarea, editarTarea, quitarEncargado } from './api'
+import { asignarEncargados, borrarTarea, editarTarea, listarAvances, quitarEncargado } from './api'
 import { colorEstado, ESTADOS, nombreEstado } from './estados'
 import {
   candidatosEncargado,
@@ -19,7 +21,7 @@ import {
 } from './permisos'
 import { estaVencida, formatearFecha } from '../../lib/fechas'
 import { mensajeError } from '../../lib/mensajeError'
-import type { EstadoTarea, Proyecto, TareaConEncargados, UsuarioResumen } from '../../types/db'
+import type { Avance, EstadoTarea, Proyecto, TareaConEncargados, UsuarioResumen } from '../../types/db'
 
 type Props = {
   tarea: TareaConEncargados
@@ -30,6 +32,7 @@ type Props = {
   alCambiar: () => Promise<void>
   alAbrirTarea: (id: string) => void
   alCrearSubtarea: (id: string) => void
+  alAbrirUsuario: (id: string) => void
   alBorrada: () => void
 }
 
@@ -42,8 +45,11 @@ export default function PanelTarea({
   alCambiar,
   alAbrirTarea,
   alCrearSubtarea,
+  alAbrirUsuario,
   alBorrada,
 }: Props) {
+  const [pestana, setPestana] = useState<'detalle' | 'avances'>('detalle')
+  const [avances, setAvances] = useState<Avance[] | null>(null)
   const [editando, setEditando] = useState(false)
   const [borrando, setBorrando] = useState(false)
   const [agregando, setAgregando] = useState(false)
@@ -64,6 +70,20 @@ export default function PanelTarea({
     .filter((u): u is UsuarioResumen => Boolean(u))
   const creador = tarea.creado_por ? usuarios.get(tarea.creado_por) : undefined
   const vencida = estaVencida(tarea.fecha_limite, tarea.estado)
+
+  const recargarAvances = useCallback(async () => {
+    setAvances(await listarAvances(tarea.id))
+  }, [tarea.id])
+
+  useEffect(() => {
+    let activo = true
+    listarAvances(tarea.id)
+      .then((lista) => activo && setAvances(lista))
+      .catch(() => activo && setAvances([]))
+    return () => {
+      activo = false
+    }
+  }, [tarea.id])
 
   async function ejecutar(accion: () => Promise<void>) {
     setError('')
@@ -124,122 +144,164 @@ export default function PanelTarea({
           })}
         </div>
         {error && <Aviso tipo="error" texto={error} />}
+        <CajaRevision
+          tarea={tarea}
+          yo={yo}
+          alCambiar={async () => {
+            await alCambiar()
+            await recargarAvances()
+          }}
+        />
       </div>
 
-      <Seccion titulo="Qué hay que hacer">
-        {tarea.descripcion ? (
-          <p className="text-sm text-texto/85 whitespace-pre-line">{tarea.descripcion}</p>
-        ) : (
-          <p className="text-sm text-pendiente italic">Sin descripción.</p>
-        )}
-      </Seccion>
+      <div className="flex border-b border-borde -mb-2">
+        {(['detalle', 'avances'] as const).map((p) => (
+          <button
+            key={p}
+            type="button"
+            onClick={() => setPestana(p)}
+            className={`px-4 py-2 text-sm border-b-2 -mb-px cursor-pointer transition ${pestana === p ? 'border-acento text-texto font-medium' : 'border-transparent text-pendiente hover:text-texto'}`}
+          >
+            {p === 'detalle' ? 'Detalle' : `Avances${avances ? ` (${avances.length})` : ''}`}
+          </button>
+        ))}
+      </div>
 
-      <Seccion titulo="Fecha límite">
-        {tarea.fecha_limite ? (
-          <p className={`text-sm ${vencida ? 'text-red-300 font-medium' : ''}`}>
-            {formatearFecha(tarea.fecha_limite)}
-            {vencida && ' · Vencida'}
-          </p>
-        ) : (
-          <p className="text-sm text-pendiente italic">Sin fecha.</p>
-        )}
-      </Seccion>
-
-      <Seccion
-        titulo={`Encargados (${encargados.length})`}
-        accion={
-          candidatos.length > 0 ? (
-            <button
-              type="button"
-              onClick={() => {
-                setNuevos([])
-                setAgregando(true)
-              }}
-              className="text-xs text-acento hover:underline cursor-pointer"
-            >
-              + Agregar
-            </button>
-          ) : null
-        }
-      >
-        {encargados.length === 0 && <p className="text-sm text-pendiente italic">Nadie asignado todavía.</p>}
-        <ul className="flex flex-col gap-2">
-          {encargados.map((u) => (
-            <li key={u.id} className="flex items-center gap-3">
-              <Avatar nombre={u.nombre_visible} />
-              <span className="text-sm flex-1 truncate">
-                {u.nombre_visible}
-                {u.id === yo.id && <span className="text-pendiente"> (tú)</span>}
-              </span>
-              {puedeQuitarEncargados(yo) && (
-                <button
-                  type="button"
-                  onClick={() => setQuitando(u)}
-                  className="text-xs text-pendiente hover:text-red-300 cursor-pointer"
-                >
-                  Quitar
-                </button>
-              )}
-            </li>
-          ))}
-        </ul>
-      </Seccion>
-
-      {(hijos.length > 0 || puedeCrearSubtarea(yo, tarea)) && (
-        <Seccion
-          titulo={`Subtareas (${hijos.length})`}
-          accion={
-            puedeCrearSubtarea(yo, tarea) ? (
-              <button
-                type="button"
-                onClick={() => alCrearSubtarea(tarea.id)}
-                className="text-xs text-acento hover:underline cursor-pointer"
-              >
-                + Subtarea
-              </button>
-            ) : null
-          }
-        >
-          {hijos.length === 0 && <p className="text-sm text-pendiente italic">Sin subtareas.</p>}
-          <ul className="flex flex-col gap-1">
-            {hijos.map((h) => (
-              <li key={h.id}>
-                <button
-                  type="button"
-                  onClick={() => alAbrirTarea(h.id)}
-                  className="w-full flex items-center gap-2 text-left text-sm rounded-lg px-2 py-1.5 hover:bg-tarjeta cursor-pointer"
-                >
-                  <span className="w-2 h-2 rounded-full shrink-0" style={{ background: colorEstado[h.estado] }} />
-                  <span className="flex-1 truncate">{h.titulo}</span>
-                  <span className="text-xs text-pendiente">{nombreEstado[h.estado]}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </Seccion>
+      {pestana === 'avances' && (
+        <Avances
+          idTarea={tarea.id}
+          avances={avances}
+          usuarios={usuarios}
+          miId={yo.id}
+          puedeEscribir={editable}
+          alCambiar={recargarAvances}
+        />
       )}
 
-      <p className="text-xs text-pendiente">
-        Creada {creador ? `por ${creador.nombre_visible} ` : ''}el {formatearFecha(tarea.creado_en.slice(0, 10))}
-      </p>
+      {pestana === 'detalle' && (
+        <>
+          <Seccion titulo="Qué hay que hacer">
+            {tarea.descripcion ? (
+              <p className="text-sm text-texto/85 whitespace-pre-line">{tarea.descripcion}</p>
+            ) : (
+              <p className="text-sm text-pendiente italic">Sin descripción.</p>
+            )}
+          </Seccion>
 
-      {(editable || puedeBorrar(yo, tarea)) && (
-        <div className="flex gap-3 border-t border-borde pt-5">
-          {editable && (
-            <Boton variante="secundario" alHacerClic={() => setEditando(true)}>
-              Editar
-            </Boton>
-          )}
-          {puedeBorrar(yo, tarea) && (
-            <button
-              type="button"
-              onClick={() => setBorrando(true)}
-              className="w-full text-sm border border-red-400/50 text-red-300 rounded-lg py-2.5 hover:bg-red-400/10 cursor-pointer"
+          <Seccion titulo="Fecha límite">
+            {tarea.fecha_limite ? (
+              <p className={`text-sm ${vencida ? 'text-red-300 font-medium' : ''}`}>
+                {formatearFecha(tarea.fecha_limite)}
+                {vencida && ' · Vencida'}
+              </p>
+            ) : (
+              <p className="text-sm text-pendiente italic">Sin fecha.</p>
+            )}
+          </Seccion>
+
+          <Seccion
+            titulo={`Encargados (${encargados.length})`}
+            accion={
+              candidatos.length > 0 ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setNuevos([])
+                    setAgregando(true)
+                  }}
+                  className="text-xs text-acento hover:underline cursor-pointer"
+                >
+                  + Agregar
+                </button>
+              ) : null
+            }
+          >
+            {encargados.length === 0 && <p className="text-sm text-pendiente italic">Nadie asignado todavía.</p>}
+            <ul className="flex flex-col gap-2">
+              {encargados.map((u) => (
+                <li key={u.id} className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => alAbrirUsuario(u.id)}
+                    className="flex items-center gap-3 flex-1 min-w-0 text-left hover:text-acento cursor-pointer"
+                  >
+                    <Avatar nombre={u.nombre_visible} />
+                    <span className="text-sm truncate">
+                      {u.nombre_visible}
+                      {u.id === yo.id && <span className="text-pendiente"> (tú)</span>}
+                    </span>
+                  </button>
+                  {puedeQuitarEncargados(yo) && (
+                    <button
+                      type="button"
+                      onClick={() => setQuitando(u)}
+                      className="text-xs text-pendiente hover:text-red-300 cursor-pointer"
+                    >
+                      Quitar
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </Seccion>
+
+          {(hijos.length > 0 || puedeCrearSubtarea(yo, tarea)) && (
+            <Seccion
+              titulo={`Subtareas (${hijos.length})`}
+              accion={
+                puedeCrearSubtarea(yo, tarea) ? (
+                  <button
+                    type="button"
+                    onClick={() => alCrearSubtarea(tarea.id)}
+                    className="text-xs text-acento hover:underline cursor-pointer"
+                  >
+                    + Subtarea
+                  </button>
+                ) : null
+              }
             >
-              Borrar
-            </button>
+              {hijos.length === 0 && <p className="text-sm text-pendiente italic">Sin subtareas.</p>}
+              <ul className="flex flex-col gap-1">
+                {hijos.map((h) => (
+                  <li key={h.id}>
+                    <button
+                      type="button"
+                      onClick={() => alAbrirTarea(h.id)}
+                      className="w-full flex items-center gap-2 text-left text-sm rounded-lg px-2 py-1.5 hover:bg-tarjeta cursor-pointer"
+                    >
+                      <span className="w-2 h-2 rounded-full shrink-0" style={{ background: colorEstado[h.estado] }} />
+                      <span className="flex-1 truncate">{h.titulo}</span>
+                      <span className="text-xs text-pendiente">{nombreEstado[h.estado]}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </Seccion>
           )}
-        </div>
+
+          <p className="text-xs text-pendiente">
+            Creada {creador ? `por ${creador.nombre_visible} ` : ''}el {formatearFecha(tarea.creado_en.slice(0, 10))}
+          </p>
+
+          {(editable || puedeBorrar(yo, tarea)) && (
+            <div className="flex gap-3 border-t border-borde pt-5">
+              {editable && (
+                <Boton variante="secundario" alHacerClic={() => setEditando(true)}>
+                  Editar
+                </Boton>
+              )}
+              {puedeBorrar(yo, tarea) && (
+                <button
+                  type="button"
+                  onClick={() => setBorrando(true)}
+                  className="w-full text-sm border border-red-400/50 text-red-300 rounded-lg py-2.5 hover:bg-red-400/10 cursor-pointer"
+                >
+                  Borrar
+                </button>
+              )}
+            </div>
+          )}
+        </>
       )}
 
       <FormularioTarea

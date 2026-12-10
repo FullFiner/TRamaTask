@@ -11,11 +11,12 @@ type Props = {
   miId: string
   soyLider: boolean
   alCambiar: () => Promise<void>
+  alAbrirUsuario?: (id: string) => void
 }
 
 type Accion = { tipo: 'rol' | 'sacar'; miembro: MiembroConUsuario }
 
-export default function ListaMiembros({ idProyecto, miembros, miId, soyLider, alCambiar }: Props) {
+export default function ListaMiembros({ idProyecto, miembros, miId, soyLider, alCambiar, alAbrirUsuario }: Props) {
   const [accion, setAccion] = useState<Accion | null>(null)
 
   async function ejecutar() {
@@ -40,14 +41,22 @@ export default function ListaMiembros({ idProyecto, miembros, miId, soyLider, al
       <ul className="flex flex-col divide-y divide-borde">
         {miembros.map((m) => (
           <li key={m.usuario.id} className="py-3 flex items-center gap-3">
-            <Avatar nombre={m.usuario.nombre_visible} />
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium truncate">
-                {m.usuario.nombre_visible}
-                {m.usuario.id === miId && <span className="text-pendiente font-normal"> (tú)</span>}
-              </p>
-              {m.usuario.apodo && <p className="text-xs text-pendiente truncate">{m.usuario.nombre}</p>}
-            </div>
+            <button
+              type="button"
+              onClick={() => alAbrirUsuario?.(m.usuario.id)}
+              disabled={!alAbrirUsuario}
+              title={alAbrirUsuario ? 'Ver sus tareas' : undefined}
+              className="flex items-center gap-3 min-w-0 flex-1 text-left enabled:hover:text-acento enabled:cursor-pointer"
+            >
+              <Avatar nombre={m.usuario.nombre_visible} />
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-medium truncate">
+                  {m.usuario.nombre_visible}
+                  {m.usuario.id === miId && <span className="text-pendiente font-normal"> (tú)</span>}
+                </p>
+                {m.usuario.apodo && <p className="text-xs text-pendiente truncate">{m.usuario.nombre}</p>}
+              </div>
+            </button>
             <div className="flex flex-col items-end gap-1 shrink-0">
               <EtiquetaRol rol={m.rol} />
               {soyLider && (

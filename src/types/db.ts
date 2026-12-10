@@ -53,11 +53,14 @@ export type Encargado = {
   asignado_en: string
 }
 
+export type TipoAvance = 'nota' | 'aprobacion' | 'cambios' | 'devolucion'
+
 export type Avance = {
   id: string
   tarea_id: string
   autor_id: string | null
-  nota: string
+  nota: string | null
+  tipo: TipoAvance
   creado_en: string
 }
 

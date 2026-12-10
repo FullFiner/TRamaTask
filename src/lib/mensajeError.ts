@@ -1,4 +1,14 @@
-const textoOriginal = ['La fecha límite no puede ser posterior', 'Hay tareas que vencen después', 'Máximo 2 niveles']
+const textoOriginal = [
+  'La fecha límite no puede ser posterior',
+  'Hay tareas que vencen después',
+  'Máximo 2 niveles',
+  'La tarea no está en revisión',
+  'No puedes aprobar',
+  'No puedes revisar',
+  'Escribe un comentario',
+  'Solo el líder puede devolver',
+  'Solo se pueden devolver',
+]
 
 const conocidos: [string, string][] = [
   ['encargado debe ser miembro', 'El encargado debe ser miembro del proyecto.'],

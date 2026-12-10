@@ -9,6 +9,17 @@ export function formatearFecha(fecha: string) {
   return formato.format(new Date(`${fecha}T00:00:00Z`)).replace('.', '')
 }
 
+const formatoConHora = new Intl.DateTimeFormat('es-CL', {
+  day: 'numeric',
+  month: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+})
+
+export function formatearMomento(instante: string) {
+  return formatoConHora.format(new Date(instante)).replace('.', '')
+}
+
 export function hoy() {
   const d = new Date()
   const mes = String(d.getMonth() + 1).padStart(2, '0')

@@ -1,5 +1,5 @@
 import { supabase } from '../../lib/supabase'
-import type { EstadoTarea, Tarea, TareaConEncargados } from '../../types/db'
+import type { Avance, EstadoTarea, Tarea, TareaConEncargados } from '../../types/db'
 
 type FilaTarea = Tarea & { encargados: { usuario_id: string }[] }
 
@@ -54,6 +54,36 @@ export async function editarTarea(id: string, cambios: CambiosTarea) {
 
 export async function borrarTarea(id: string) {
   const { error } = await supabase.from('tareas').delete().eq('id', id)
+  if (error) throw error
+}
+
+export async function listarAvances(idTarea: string) {
+  const { data, error } = await supabase
+    .from('avances')
+    .select('*')
+    .eq('tarea_id', idTarea)
+    .order('creado_en', { ascending: false })
+  if (error) throw error
+  return (data ?? []) as Avance[]
+}
+
+export async function crearAvance(idTarea: string, nota: string) {
+  const { error } = await supabase.from('avances').insert({ tarea_id: idTarea, nota: nota.trim() })
+  if (error) throw error
+}
+
+export async function borrarAvance(id: string) {
+  const { error } = await supabase.from('avances').delete().eq('id', id)
+  if (error) throw error
+}
+
+export async function aprobarTarea(idTarea: string, comentario: string) {
+  const { error } = await supabase.rpc('aprobar_tarea', { p_tarea: idTarea, p_comentario: comentario })
+  if (error) throw error
+}
+
+export async function devolverTarea(idTarea: string, comentario: string) {
+  const { error } = await supabase.rpc('devolver_tarea', { p_tarea: idTarea, p_comentario: comentario })
   if (error) throw error
 }
 
