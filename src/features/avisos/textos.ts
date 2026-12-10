@@ -1,7 +1,9 @@
 import { formatearFecha } from '../../lib/fechas'
+import { buscarRamazo } from '../ramazos/catalogo'
 import type { TipoNotificacion } from '../../types/db'
+import type { AvisoCompleto } from './api'
 
-const frases: Record<TipoNotificacion, (quien: string, tarea: string) => string> = {
+const frases: Record<Exclude<TipoNotificacion, 'ramazo'>, (quien: string, tarea: string) => string> = {
   encargado_asignado: (quien, tarea) => `${quien} te asignó ${tarea}`,
   revision_pedida: (quien, tarea) => `${quien} te pidió revisar ${tarea}`,
   nuevo_comentario: (quien, tarea) => `${quien} comentó la revisión de ${tarea}`,
@@ -12,8 +14,20 @@ const frases: Record<TipoNotificacion, (quien: string, tarea: string) => string>
   tarea_reabierta: (_quien, tarea) => `${tarea} volvió a pendiente`,
 }
 
-export function textoAviso(tipo: TipoNotificacion, quien: string | undefined, tarea: string | undefined) {
-  return frases[tipo](quien ?? 'Alguien', `«${tarea ?? 'una tarea'}»`)
+export function textoAviso(aviso: AvisoCompleto) {
+  const quien = aviso.actor?.nombre_visible ?? 'Alguien'
+  if (aviso.tipo === 'ramazo') {
+    const ramazo = buscarRamazo(aviso.ramazo?.tipo)
+    const sobre = aviso.tarea ? ` por «${aviso.tarea.titulo}»` : ''
+    return {
+      texto: `${quien} te lanzó ${ramazo ? `un ${ramazo.emoji} ${ramazo.nombre}` : 'un ramazo'}${sobre}`,
+      detalle: aviso.mensaje ?? ramazo?.texto ?? null,
+    }
+  }
+  return {
+    texto: frases[aviso.tipo](quien, `«${aviso.tarea?.titulo ?? 'una tarea'}»`),
+    detalle: aviso.mensaje,
+  }
 }
 
 export function haceCuanto(instante: string, ahora = Date.now()) {

@@ -49,7 +49,7 @@ export async function borrarProyecto(id: string) {
 export async function listarMiembros(idProyecto: string) {
   const { data, error } = await supabase
     .from('miembros')
-    .select('rol, unido_en, usuario:usuarios(id, nombre, apodo, nombre_visible, foto_url)')
+    .select('rol, unido_en, usuario:usuarios(id, nombre, apodo, nombre_visible, foto_url, acepta_ramazos)')
     .eq('proyecto_id', idProyecto)
   if (error) throw error
   const filas = (data ?? []) as unknown as MiembroConUsuario[]

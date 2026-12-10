@@ -11,6 +11,7 @@ export type TipoNotificacion =
   | 'cambios_pedidos'
   | 'tarea_reabierta'
   | 'nuevo_comentario'
+  | 'ramazo'
 
 export type Usuario = {
   id: string
@@ -18,6 +19,7 @@ export type Usuario = {
   apodo: string | null
   nombre_visible: string
   foto_url: string | null
+  acepta_ramazos: boolean
   creado_en: string
 }
 
@@ -92,7 +94,7 @@ export type InfoInvitacion = {
   ya_miembro: boolean
 }
 
-export type UsuarioResumen = Pick<Usuario, 'id' | 'nombre' | 'apodo' | 'nombre_visible' | 'foto_url'>
+export type UsuarioResumen = Pick<Usuario, 'id' | 'nombre' | 'apodo' | 'nombre_visible' | 'foto_url' | 'acepta_ramazos'>
 
 export type MiembroConUsuario = {
   rol: Rol
@@ -113,6 +115,7 @@ export type Notificacion = {
   actor_id: string | null
   tipo: TipoNotificacion
   mensaje: string | null
+  ramazo_id: string | null
   leida: boolean
   creado_en: string
 }

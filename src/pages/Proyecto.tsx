@@ -37,7 +37,7 @@ type Panel =
   | { tipo: 'proyecto' }
   | { tipo: 'miembros' }
   | { tipo: 'tarea'; id: string }
-  | { tipo: 'usuario'; id: string }
+  | { tipo: 'usuario'; id: string; desdeTarea?: string }
   | null
 
 async function obtenerDatos(id: string, miId: string): Promise<Datos> {
@@ -141,6 +141,8 @@ function VistaProyecto({ id }: { id: string }) {
 
   const tareaAbierta = panel?.tipo === 'tarea' ? arbol.porId.get(panel.id) : undefined
   const usuarioAbierto = panel?.tipo === 'usuario' ? usuarios.get(panel.id) : undefined
+  const tareaOrigen =
+    panel?.tipo === 'usuario' && panel.desdeTarea ? arbol.porId.get(panel.desdeTarea) : undefined
   const padreNueva = creandoEn?.padre ? (arbol.porId.get(creandoEn.padre) ?? null) : null
   const cerradasNueva = cerradasHaciaArriba(arbol, padreNueva)
   const opcionesNueva = creandoEn
@@ -248,10 +250,13 @@ function VistaProyecto({ id }: { id: string }) {
           {usuarioAbierto && (
             <PanelLateral titulo="Miembro" alCerrar={() => setPanel(null)}>
               <PanelUsuario
+                key={usuarioAbierto.id}
                 usuario={usuarioAbierto}
                 rol={miembros.find((m) => m.usuario.id === usuarioAbierto.id)?.rol ?? null}
                 arbol={arbol}
                 esYo={usuarioAbierto.id === miId}
+                idProyecto={proyecto.id}
+                tareaOrigen={tareaOrigen ?? null}
                 alAbrirTarea={abrirTarea}
               />
             </PanelLateral>
@@ -270,7 +275,7 @@ function VistaProyecto({ id }: { id: string }) {
                 alCambiar={recargar}
                 alAbrirTarea={abrirTarea}
                 alCrearSubtarea={pedirNuevaTarea}
-                alAbrirUsuario={abrirUsuario}
+                alAbrirUsuario={(idU) => setPanel({ tipo: 'usuario', id: idU, desdeTarea: tareaAbierta.id })}
                 alBorrada={() => setPanel(null)}
               />
             </PanelLateral>

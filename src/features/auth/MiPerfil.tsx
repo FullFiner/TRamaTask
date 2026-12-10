@@ -1,7 +1,7 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useAuth } from './AuthContext'
 import { useUsuario } from './UsuarioContext'
-import { guardarApodo, quitarFoto, subirFoto } from './usuarios'
+import { guardarAceptaRamazos, guardarApodo, quitarFoto, subirFoto } from './usuarios'
 import Avatar from '../../components/Avatar'
 import Campo from '../../components/Campo'
 import Boton from '../../components/Boton'
@@ -20,6 +20,8 @@ export default function MiPerfil() {
   const [subiendo, setSubiendo] = useState(false)
   const [errorFoto, setErrorFoto] = useState('')
   const [quitando, setQuitando] = useState(false)
+  const [cambiandoModo, setCambiandoModo] = useState(false)
+  const [errorModo, setErrorModo] = useState('')
 
   if (!usuario) {
     return <div className="h-24 rounded-2xl bg-tarjeta border border-borde animate-pulse" />
@@ -60,6 +62,20 @@ export default function MiPerfil() {
       setErrorFoto(mensajeError(err))
     } finally {
       setSubiendo(false)
+    }
+  }
+
+  async function alternarRamazos() {
+    if (!usuario) return
+    setErrorModo('')
+    setCambiandoModo(true)
+    try {
+      await guardarAceptaRamazos(usuario.id, !usuario.acepta_ramazos)
+      await recargar()
+    } catch (err) {
+      setErrorModo(mensajeError(err))
+    } finally {
+      setCambiandoModo(false)
     }
   }
 
@@ -119,6 +135,35 @@ export default function MiPerfil() {
       {errorFoto && (
         <div className="mt-4">
           <Aviso tipo="error" texto={errorFoto} />
+        </div>
+      )}
+
+      <div className="mt-5 pt-4 border-t border-borde flex items-center gap-4">
+        <div className="flex-1 min-w-0">
+          <p className="text-sm font-medium">{usuario.acepta_ramazos ? '🌿 Recibir ramazos' : '🌙 Modo tranquilo'}</p>
+          <p className="text-xs text-pendiente">
+            {usuario.acepta_ramazos
+              ? 'Tus compañeros pueden lanzarte ramazos. Apágalo si prefieres que no te lleguen.'
+              : 'Nadie te puede lanzar ramazos. Enciéndelo cuando quieras volver a recibirlos.'}
+          </p>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={usuario.acepta_ramazos}
+          aria-label="Recibir ramazos"
+          onClick={alternarRamazos}
+          disabled={cambiandoModo}
+          className={`relative w-11 h-6 rounded-full shrink-0 transition cursor-pointer disabled:cursor-wait ${usuario.acepta_ramazos ? 'bg-acento' : 'bg-borde'}`}
+        >
+          <span
+            className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-texto transition-transform ${usuario.acepta_ramazos ? 'translate-x-5' : ''}`}
+          />
+        </button>
+      </div>
+      {errorModo && (
+        <div className="mt-3">
+          <Aviso tipo="error" texto={errorModo} />
         </div>
       )}
 

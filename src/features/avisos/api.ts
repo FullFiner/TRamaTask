@@ -5,13 +5,14 @@ export type AvisoCompleto = Notificacion & {
   actor: Pick<UsuarioResumen, 'id' | 'nombre_visible' | 'foto_url'> | null
   tarea: { titulo: string } | null
   proyecto: { nombre: string } | null
+  ramazo: { tipo: string } | null
 }
 
 export async function listarAvisos() {
   const { data, error } = await supabase
     .from('notificaciones')
     .select(
-      '*, actor:usuarios!notificaciones_actor_id_fkey(id, nombre_visible, foto_url), tarea:tareas(titulo), proyecto:proyectos(nombre)',
+      '*, actor:usuarios!notificaciones_actor_id_fkey(id, nombre_visible, foto_url), tarea:tareas(titulo), proyecto:proyectos(nombre), ramazo:ramazos(tipo)',
     )
     .order('creado_en', { ascending: false })
     .limit(50)

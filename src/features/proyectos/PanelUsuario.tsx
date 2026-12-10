@@ -1,4 +1,10 @@
+import { useRef, useState } from 'react'
 import Avatar from '../../components/Avatar'
+import Aviso from '../../components/Aviso'
+import Boton from '../../components/Boton'
+import LanzarRamazo from '../ramazos/LanzarRamazo'
+import RamazoVolando from '../ramazos/RamazoVolando'
+import { centroDe, type Punto } from '../ramazos/vuelo'
 import EtiquetaRol from './EtiquetaRol'
 import { ancestros, type Arbol } from '../tareas/arbol'
 import { colorEstado, ESTADOS, nombreEstado } from '../tareas/estados'
@@ -10,10 +16,19 @@ type Props = {
   rol: Rol | null
   arbol: Arbol
   esYo: boolean
+  idProyecto: string
+  tareaOrigen: { id: string; titulo: string } | null
   alAbrirTarea: (id: string) => void
 }
 
-export default function PanelUsuario({ usuario, rol, arbol, esYo, alAbrirTarea }: Props) {
+type Vuelo = { emoji: string; desde: Punto; hasta: Punto }
+
+export default function PanelUsuario({ usuario, rol, arbol, esYo, idProyecto, tareaOrigen, alAbrirTarea }: Props) {
+  const foto = useRef<HTMLDivElement>(null)
+  const [lanzando, setLanzando] = useState(false)
+  const [vuelo, setVuelo] = useState<Vuelo | null>(null)
+  const [exito, setExito] = useState('')
+
   const tareas = [...arbol.porId.values()].filter((t) => t.encargados.includes(usuario.id))
   const listas = tareas.filter((t) => t.estado === 'lista').length
   const vencidas = tareas.filter((t) => estaVencida(t.fecha_limite, t.estado)).length
@@ -21,7 +36,9 @@ export default function PanelUsuario({ usuario, rol, arbol, esYo, alAbrirTarea }
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center gap-4">
-        <Avatar usuario={usuario} tamano="grande" />
+        <div ref={foto}>
+          <Avatar usuario={usuario} tamano="grande" />
+        </div>
         <div className="min-w-0 flex-1">
           <h2 className="text-xl font-semibold truncate">
             {usuario.nombre_visible}
@@ -37,6 +54,21 @@ export default function PanelUsuario({ usuario, rol, arbol, esYo, alAbrirTarea }
           )}
         </div>
       </div>
+
+      {!esYo && rol && (
+        <div className="flex flex-col gap-2">
+          {usuario.acepta_ramazos ? (
+            <Boton variante="secundario" alHacerClic={() => setLanzando(true)}>
+              🌿 Lanzarle un ramazo
+            </Boton>
+          ) : (
+            <p className="text-sm text-pendiente border border-borde rounded-lg px-3 py-2">
+              🌙 {usuario.nombre_visible} está en modo tranquilo y no recibe ramazos.
+            </p>
+          )}
+          {exito && <Aviso tipo="exito" texto={exito} />}
+        </div>
+      )}
 
       <div className="grid grid-cols-3 gap-2">
         <Dato valor={tareas.length} texto={tareas.length === 1 ? 'tarea' : 'tareas'} />
@@ -86,6 +118,29 @@ export default function PanelUsuario({ usuario, rol, arbol, esYo, alAbrirTarea }
           </section>
         )
       })}
+
+      <LanzarRamazo
+        abierto={lanzando}
+        para={usuario}
+        idProyecto={idProyecto}
+        tarea={tareaOrigen}
+        alCerrar={() => setLanzando(false)}
+        alLanzar={(r) => {
+          const hasta = centroDe(foto.current)
+          if (hasta) setVuelo({ emoji: r.emoji, desde: { x: window.innerWidth / 2, y: window.innerHeight / 2 }, hasta })
+          setExito(`Le lanzaste un ${r.emoji} ${r.nombre} a ${usuario.nombre_visible}.`)
+          setTimeout(() => setExito(''), 5000)
+        }}
+      />
+
+      {vuelo && (
+        <RamazoVolando
+          emoji={vuelo.emoji}
+          desde={vuelo.desde}
+          hasta={vuelo.hasta}
+          alTerminar={() => setVuelo(null)}
+        />
+      )}
     </div>
   )
 }

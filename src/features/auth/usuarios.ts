@@ -19,6 +19,11 @@ export async function guardarApodo(id: string, apodo: string) {
   if (error) throw error
 }
 
+export async function guardarAceptaRamazos(id: string, acepta: boolean) {
+  const { error } = await supabase.from('usuarios').update({ acepta_ramazos: acepta }).eq('id', id)
+  if (error) throw error
+}
+
 function rutaDesdeUrl(url: string | null) {
   if (!url) return null
   const marca = `/object/public/${BUCKET}/`
