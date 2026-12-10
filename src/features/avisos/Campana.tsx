@@ -1,11 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import Avatar from '../../components/Avatar'
+import { useAuth } from '../auth/AuthContext'
+import { useEnVivo } from '../../lib/enVivo'
 import { listarAvisos, marcarLeido, marcarTodosLeidos, type AvisoCompleto } from './api'
 import { haceCuanto, textoAviso } from './textos'
 
 export default function Campana() {
   const ubicacion = useLocation()
+  const { sesion } = useAuth()
+  const miId = sesion?.user.id ?? ''
   const navegar = useNavigate()
   const [avisos, setAvisos] = useState<AvisoCompleto[] | null>(null)
   const [abierta, setAbierta] = useState(false)
@@ -22,11 +26,11 @@ export default function Campana() {
     }
   }, [ubicacion.key, version])
 
-  useEffect(() => {
-    const alEnfocar = () => setVersion((v) => v + 1)
-    window.addEventListener('focus', alEnfocar)
-    return () => window.removeEventListener('focus', alEnfocar)
-  }, [])
+  useEnVivo(
+    `avisos-${miId}`,
+    [{ tabla: 'notificaciones', evento: 'INSERT', filtro: `destinatario_id=eq.${miId}` }],
+    () => setVersion((v) => v + 1),
+  )
 
   useEffect(() => {
     if (!abierta) return

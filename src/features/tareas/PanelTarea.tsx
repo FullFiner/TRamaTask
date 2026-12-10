@@ -31,6 +31,7 @@ import {
 } from './permisos'
 import { estaVencida, formatearFecha } from '../../lib/fechas'
 import { mensajeError } from '../../lib/mensajeError'
+import { useEnVivo } from '../../lib/enVivo'
 import type { Avance, EstadoTarea, Proyecto, Rol, TareaConEncargados, UsuarioResumen } from '../../types/db'
 
 type Props = {
@@ -98,6 +99,15 @@ export default function PanelTarea({
       activo = false
     }
   }, [tarea.id])
+
+  useEnVivo(
+    `avances-${tarea.id}`,
+    [
+      { tabla: 'avances', evento: 'INSERT', filtro: `tarea_id=eq.${tarea.id}` },
+      { tabla: 'avances', evento: 'DELETE', acepta: (fila) => Boolean(avances?.some((a) => a.id === fila.id)) },
+    ],
+    recargarAvances,
+  )
 
   async function ejecutar(accion: () => Promise<void>) {
     setError('')

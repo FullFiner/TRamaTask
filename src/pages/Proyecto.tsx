@@ -11,6 +11,7 @@ import { asignarEncargados, crearTarea, listarTareas } from '../features/tareas/
 import { armarArbol, cerradasHaciaArriba, limiteFecha, textoReapertura } from '../features/tareas/arbol'
 import { candidatosNuevaTarea, type Yo } from '../features/tareas/permisos'
 import { asignarColores, ColoresContext } from '../lib/colores'
+import { useEnVivo } from '../lib/enVivo'
 import FormularioTarea, { type ValoresTarea } from '../features/tareas/FormularioTarea'
 import PanelTarea from '../features/tareas/PanelTarea'
 import Mapa from '../features/mapa/Mapa'
@@ -89,6 +90,18 @@ function VistaProyecto({ id }: { id: string }) {
     () => new Map<string, UsuarioResumen>((datos?.miembros ?? []).map((m) => [m.usuario.id, m.usuario])),
     [datos],
   )
+  useEnVivo(
+    `proyecto-${id}`,
+    [
+      { tabla: 'tareas', evento: 'INSERT', filtro: `proyecto_id=eq.${id}` },
+      { tabla: 'tareas', evento: 'UPDATE', filtro: `proyecto_id=eq.${id}` },
+      { tabla: 'tareas', evento: 'DELETE', acepta: (fila) => arbol.porId.has(String(fila.id)) },
+      { tabla: 'proyectos', evento: 'UPDATE', filtro: `id=eq.${id}` },
+      { tabla: 'proyectos', evento: 'DELETE', acepta: (fila) => fila.id === id },
+    ],
+    recargar,
+  )
+
   const roles = useMemo(
     () => new Map<string, Rol>((datos?.miembros ?? []).map((m) => [m.usuario.id, m.rol])),
     [datos],
