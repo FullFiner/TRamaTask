@@ -1,4 +1,4 @@
-# Tramatask 🌿
+# Tramatask
 
 **Organiza los trabajos en grupo como un mapa.**
 
@@ -25,7 +25,7 @@ Así, de un vistazo, todos saben qué falta, quién está haciendo qué y cuánt
 
 Hay dos roles: el **líder**, que organiza el proyecto e invita a la gente, y los **agentes**, que trabajan en sus tareas. Una misma persona puede ser líder en un proyecto y agente en otro.
 
-## Ramazos 🌿
+## Ramazos
 
 Un toque para que trabajar en grupo sea más ameno: puedes "lanzarle un ramazo" a un compañero. Un cafecito para darle ánimo, un despertador como recordatorio, confeti para celebrar o un tomatazo de broma. Le llega como aviso, con una pequeña animación.
 

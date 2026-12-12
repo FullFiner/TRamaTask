@@ -6,7 +6,8 @@ import Boton from '../../components/Boton'
 import Aviso from '../../components/Aviso'
 import Icono from '../../components/Icono'
 import { lanzarRamazo } from './api'
-import { RAMAZOS, type Ramazo } from './catalogo'
+import { GRUPOS, RAMAZOS, type Ramazo } from './catalogo'
+import ImagenRamazo from './ImagenRamazo'
 import { mensajeError } from '../../lib/mensajeError'
 import type { UsuarioResumen } from '../../types/db'
 
@@ -29,6 +30,7 @@ export default function LanzarRamazo({ abierto, para, alCerrar, ...resto }: Prop
 
 function Contenido({ para, idProyecto, tarea, alCerrar, alLanzar }: Omit<Props, 'abierto'>) {
   const [elegido, setElegido] = useState<Ramazo>(RAMAZOS[0])
+  const [grupo, setGrupo] = useState<Ramazo['grupo'] | null>(null)
   const [mensaje, setMensaje] = useState('')
   const [conTarea, setConTarea] = useState(tarea !== null)
   const [error, setError] = useState('')
@@ -49,26 +51,47 @@ function Contenido({ para, idProyecto, tarea, alCerrar, alLanzar }: Omit<Props, 
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-4 gap-2">
-        {RAMAZOS.map((r) => {
+      <div className="flex flex-wrap gap-1.5">
+        {[null, ...GRUPOS].map((g) => {
+          const activo = g === grupo
+          return (
+            <button
+              key={g ?? 'todos'}
+              type="button"
+              aria-pressed={activo}
+              onClick={() => setGrupo(g)}
+              className={`rounded-full border px-3 py-1 text-xs font-medium transition cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-acento ${activo ? 'border-acento/50 bg-acento/15 text-acento' : 'border-borde text-pendiente hover:text-texto hover:border-borde-fuerte'}`}
+            >
+              {g ?? 'Todos'}
+            </button>
+          )
+        })}
+      </div>
+
+      <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+        {RAMAZOS.filter((r) => grupo === null || r.grupo === grupo).map((r) => {
           const activo = r.tipo === elegido.tipo
           return (
             <button
               key={r.tipo}
               type="button"
+              aria-pressed={activo}
               onClick={() => setElegido(r)}
-              title={r.grupo}
-              className={`flex flex-col items-center gap-1 rounded-xl border py-2 transition cursor-pointer ${activo ? 'border-acento bg-acento/10' : 'border-borde hover:bg-fondo'}`}
+              className={`group flex flex-col items-center gap-1.5 rounded-tarjeta border px-1 pt-3 pb-2 transition duration-200 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-acento ${activo ? 'border-acento bg-acento/10 shadow-brillo' : 'border-borde bg-fondo/40 hover:border-borde-fuerte hover:bg-elevada/60'}`}
             >
-              <span className={`text-3xl leading-none transition ${activo ? 'scale-110' : ''}`}>{r.emoji}</span>
-              <span className={`text-[11px] ${activo ? 'text-acento font-medium' : 'text-pendiente'}`}>{r.nombre}</span>
+              <ImagenRamazo
+                tipo={r.tipo}
+                decorativa
+                className={`transition duration-300 ease-rebote ${activo ? 'scale-115 -rotate-6' : 'group-hover:scale-105 group-hover:-rotate-3'}`}
+              />
+              <span className={`text-xs ${activo ? 'text-acento font-semibold' : 'text-pendiente'}`}>{r.nombre}</span>
             </button>
           )
         })}
       </div>
 
       <p className="text-sm text-texto/80">
-        <span className="text-pendiente">{elegido.grupo}:</span> {elegido.emoji} {elegido.texto}
+        <span className="text-pendiente">{elegido.grupo}:</span> {elegido.texto}
       </p>
 
       {tarea && conTarea && (
@@ -105,8 +128,15 @@ function Contenido({ para, idProyecto, tarea, alCerrar, alLanzar }: Omit<Props, 
         <Boton variante="secundario" anchoCompleto={false} alHacerClic={alCerrar}>
           Cancelar
         </Boton>
-        <Boton anchoCompleto={false} deshabilitado={enviando} alHacerClic={lanzar}>
-          {enviando ? 'Lanzando...' : `Lanzar ${elegido.emoji}`}
+        <Boton anchoCompleto={false} cargando={enviando} alHacerClic={lanzar}>
+          {enviando ? (
+            'Lanzando...'
+          ) : (
+            <>
+              <ImagenRamazo tipo={elegido.tipo} tamano="mini" decorativa />
+              Lanzar {elegido.nombre}
+            </>
+          )}
         </Boton>
       </div>
     </div>

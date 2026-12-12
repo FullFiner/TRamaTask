@@ -23,7 +23,7 @@ type Props = {
   alAbrirTarea: (id: string) => void
 }
 
-type Vuelo = { emoji: string; desde: Punto; hasta: Punto }
+type Vuelo = { tipo: string; desde: Punto; hasta: Punto }
 
 export default function PanelUsuario({ usuario, rol, arbol, esYo, idProyecto, tareaOrigen, alAbrirTarea }: Props) {
   const foto = useRef<HTMLDivElement>(null)
@@ -130,15 +130,15 @@ export default function PanelUsuario({ usuario, rol, arbol, esYo, idProyecto, ta
         alCerrar={() => setLanzando(false)}
         alLanzar={(r) => {
           const hasta = centroDe(foto.current)
-          if (hasta) setVuelo({ emoji: r.emoji, desde: { x: window.innerWidth / 2, y: window.innerHeight / 2 }, hasta })
-          setExito(`Le lanzaste un ${r.emoji} ${r.nombre} a ${usuario.nombre_visible}.`)
+          if (hasta) setVuelo({ tipo: r.tipo, desde: { x: window.innerWidth / 2, y: window.innerHeight / 2 }, hasta })
+          setExito(`Le lanzaste un ${r.nombre} a ${usuario.nombre_visible}.`)
           setTimeout(() => setExito(''), 5000)
         }}
       />
 
       {vuelo && (
         <RamazoVolando
-          emoji={vuelo.emoji}
+          tipo={vuelo.tipo}
           desde={vuelo.desde}
           hasta={vuelo.hasta}
           alTerminar={() => setVuelo(null)}

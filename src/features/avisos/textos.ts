@@ -20,7 +20,7 @@ export function textoAviso(aviso: AvisoCompleto) {
     const ramazo = buscarRamazo(aviso.ramazo?.tipo)
     const sobre = aviso.tarea ? ` por «${aviso.tarea.titulo}»` : ''
     return {
-      texto: `${quien} te lanzó ${ramazo ? `un ${ramazo.emoji} ${ramazo.nombre}` : 'un ramazo'}${sobre}`,
+      texto: `${quien} te lanzó ${ramazo ? `un ${ramazo.nombre}` : 'un ramazo'}${sobre}`,
       detalle: aviso.mensaje ?? ramazo?.texto ?? null,
     }
   }
