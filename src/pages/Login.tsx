@@ -28,7 +28,7 @@ export default function Login() {
   }
 
   return (
-    <TarjetaAuth subtitulo={vieneDeInvitacion ? "Inicia sesión para aceptar la invitación" : "Inicia sesión para ver tus proyectos"}>
+    <TarjetaAuth titulo="Hola de nuevo" subtitulo={vieneDeInvitacion ? "Inicia sesión para aceptar la invitación" : "Inicia sesión para ver tus proyectos"}>
       <form onSubmit={enviar} className="flex flex-col gap-4">
         <Campo etiqueta="Correo" tipo="email" icono={Mail} valor={correo} alCambiar={setCorreo} autoComplete="email" />
         <Campo etiqueta="Contraseña" tipo="password" icono={LockKeyhole} valor={clave} alCambiar={setClave} autoComplete="current-password" />

@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useUsuario } from '../features/auth/UsuarioContext'
 import Avatar from './Avatar'
+import Logo from './Logo'
 import Campana from '../features/avisos/Campana'
 
 export default function Encabezado() {
@@ -10,8 +11,8 @@ export default function Encabezado() {
   return (
     <header className="sticky top-0 z-40 border-b border-borde vidrio">
       <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-4">
-        <Link to="/perfil" className="font-titulo text-xl font-semibold tracking-tight">
-          Trama<span className="bg-linear-to-r from-acento to-violeta bg-clip-text text-transparent">task</span>
+        <Link to="/perfil" aria-label="Tramatask, mis proyectos" className="rounded-control outline-none focus-visible:ring-2 focus-visible:ring-acento">
+          <Logo tamano={26} />
         </Link>
         <div className="flex items-center gap-3">
           <Campana />

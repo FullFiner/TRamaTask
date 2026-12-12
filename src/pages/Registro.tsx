@@ -57,7 +57,7 @@ export default function Registro() {
   }
 
   return (
-    <TarjetaAuth subtitulo={vieneDeInvitacion ? "Crea tu cuenta para aceptar la invitación" : "Crea tu cuenta para empezar a organizar"}>
+    <TarjetaAuth titulo="Crea tu cuenta" subtitulo={vieneDeInvitacion ? "Crea tu cuenta para aceptar la invitación" : "Crea tu cuenta para empezar a organizar"}>
       <form onSubmit={enviar} className="flex flex-col gap-4">
         <Campo etiqueta="Nombre real" icono={UserRound} valor={nombre} alCambiar={setNombre} autoComplete="name" />
         <Campo etiqueta="Apodo (opcional)" icono={AtSign} valor={apodo} alCambiar={setApodo} autoComplete="nickname" />
