@@ -13,7 +13,9 @@ function limpiar(valores: ValoresProyecto) {
 export async function listarMisProyectos(idUsuario: string) {
   const { data, error } = await supabase
     .from('miembros')
-    .select('rol, proyecto:proyectos(id, nombre, descripcion, fecha_limite, creado_por, creado_en, miembros(count))')
+    .select(
+      'rol, proyecto:proyectos(id, nombre, descripcion, fecha_limite, creado_por, creado_en, miembros(rol, unido_en, usuario:usuarios(id, nombre_visible, foto_url)), tareas(id, padre_id, estado, fecha_limite, encargados(usuario_id)))',
+    )
     .eq('usuario_id', idUsuario)
   if (error) throw error
   const filas = (data ?? []) as unknown as MiProyecto[]

@@ -102,9 +102,23 @@ export type MiembroConUsuario = {
   usuario: UsuarioResumen
 }
 
+export type MiembroDeTarjeta = {
+  rol: Rol
+  unido_en: string
+  usuario: Pick<UsuarioResumen, 'id' | 'nombre_visible' | 'foto_url'>
+}
+
+export type TareaDeTarjeta = {
+  id: string
+  padre_id: string | null
+  estado: EstadoTarea
+  fecha_limite: string | null
+  encargados: { usuario_id: string }[]
+}
+
 export type MiProyecto = {
   rol: Rol
-  proyecto: Proyecto & { miembros: { count: number }[] }
+  proyecto: Proyecto & { miembros: MiembroDeTarjeta[]; tareas: TareaDeTarjeta[] }
 }
 
 export type Notificacion = {

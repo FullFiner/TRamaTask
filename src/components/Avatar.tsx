@@ -7,12 +7,13 @@ export type UsuarioAvatar = Pick<UsuarioResumen, 'id' | 'nombre_visible'> & { fo
 type Props = {
   usuario?: UsuarioAvatar
   nombre?: string
-  tamano?: 'chico' | 'normal' | 'grande'
+  tamano?: 'chico' | 'mediano' | 'normal' | 'grande'
   conTooltip?: boolean
 }
 
 const tamanos = {
   chico: { clases: 'w-5 h-5 text-[10px]', hueco: 1.5, anillo: 1.5 },
+  mediano: { clases: 'w-7 h-7 text-xs', hueco: 1.5, anillo: 1.5 },
   normal: { clases: 'w-9 h-9 text-sm', hueco: 2, anillo: 2 },
   grande: { clases: 'w-14 h-14 text-xl', hueco: 2.5, anillo: 2.5 },
 }

@@ -55,6 +55,8 @@ export function asignarColores(idsEnOrdenDeLlegada: string[]) {
 
 export const ColoresContext = createContext<Map<string, string>>(new Map())
 
+export const FijarColoresContext = createContext<(mapa: Map<string, string>) => void>(() => {})
+
 export function useColorDe(id: string | undefined) {
   const mapa = useContext(ColoresContext)
   if (!id) return COLOR_SIN_USUARIO

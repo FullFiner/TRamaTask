@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 
 type Props = {
   titulo: string
@@ -19,7 +20,7 @@ export default function Modal({ titulo, abierto, alCerrar, children }: Props) {
 
   if (!abierto) return null
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-fondo/70 backdrop-blur-sm" onClick={alCerrar} />
       <div
@@ -31,6 +32,7 @@ export default function Modal({ titulo, abierto, alCerrar, children }: Props) {
         <h2 className="text-xl font-semibold mb-4">{titulo}</h2>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }

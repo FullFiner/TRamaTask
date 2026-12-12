@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import { useAuth } from '../features/auth/AuthContext'
@@ -11,7 +11,7 @@ import { listarMiembros, obtenerCodigo, obtenerProyecto } from '../features/proy
 import { asignarEncargados, crearTarea, listarTareas } from '../features/tareas/api'
 import { armarArbol, cerradasHaciaArriba, limiteFecha, textoReapertura } from '../features/tareas/arbol'
 import { candidatosNuevaTarea, type Yo } from '../features/tareas/permisos'
-import { asignarColores, ColoresContext } from '../lib/colores'
+import { asignarColores, ColoresContext, FijarColoresContext } from '../lib/colores'
 import { useEnVivo } from '../lib/enVivo'
 import FormularioTarea, { type ValoresTarea } from '../features/tareas/FormularioTarea'
 import PanelTarea from '../features/tareas/PanelTarea'
@@ -120,6 +120,12 @@ function VistaProyecto({ id }: { id: string }) {
       ),
     [datos],
   )
+  const fijarColoresEncabezado = useContext(FijarColoresContext)
+
+  useEffect(() => {
+    fijarColoresEncabezado(colores)
+    return () => fijarColoresEncabezado(new Map())
+  }, [colores, fijarColoresEncabezado])
 
   const abrirTarea = useCallback((idTarea: string) => setPanel({ tipo: 'tarea', id: idTarea }), [])
   const abrirProyecto = useCallback(() => setPanel({ tipo: 'proyecto' }), [])

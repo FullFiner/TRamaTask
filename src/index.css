@@ -95,6 +95,29 @@
   }
 }
 
+@layer components {
+  .esqueleto {
+    position: relative;
+    overflow: hidden;
+    background-color: color-mix(in srgb, var(--color-elevada) 75%, transparent);
+  }
+
+  .esqueleto::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-texto) 7%, transparent), transparent);
+    animation: barrido 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes barrido {
+  to {
+    transform: translateX(100%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

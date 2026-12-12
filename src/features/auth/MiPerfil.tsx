@@ -26,7 +26,7 @@ export default function MiPerfil() {
   const [errorModo, setErrorModo] = useState('')
 
   if (!usuario) {
-    return <div className="h-24 rounded-2xl bg-tarjeta border border-borde animate-pulse" />
+    return <div className="h-24 rounded-tarjeta esqueleto" />
   }
 
   function empezar() {
@@ -82,7 +82,7 @@ export default function MiPerfil() {
   }
 
   return (
-    <section className="bg-tarjeta border border-borde rounded-2xl p-5 sm:p-6">
+    <section>
       <div className="flex items-center gap-4">
         <button
           type="button"
@@ -100,7 +100,7 @@ export default function MiPerfil() {
         <input ref={selector} type="file" accept="image/*" className="hidden" onChange={elegirFoto} />
 
         <div className="min-w-0 flex-1">
-          <h1 className="text-2xl font-semibold truncate">{usuario.nombre_visible}</h1>
+          <p className="font-titulo text-xl font-semibold truncate">{usuario.nombre_visible}</p>
           {usuario.apodo && <p className="text-sm text-texto/70 truncate">{usuario.nombre}</p>}
           <p className="text-sm text-pendiente truncate">{sesion?.user.email}</p>
           <div className="flex gap-3 mt-1 text-xs">
@@ -116,7 +116,7 @@ export default function MiPerfil() {
               <button
                 type="button"
                 onClick={() => setQuitando(true)}
-                className="text-pendiente hover:text-red-300 cursor-pointer"
+                className="text-pendiente hover:text-peligro cursor-pointer"
               >
                 Quitar foto
               </button>

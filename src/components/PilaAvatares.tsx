@@ -4,11 +4,12 @@ import Tooltip from './Tooltip'
 type Props = {
   usuarios: UsuarioAvatar[]
   maximo?: number
-  tamano?: 'chico' | 'normal'
+  tamano?: 'chico' | 'mediano' | 'normal'
 }
 
 const estilos = {
   chico: { separacion: '-space-x-1', extra: 'w-5 h-5 text-[10px]' },
+  mediano: { separacion: '-space-x-1.5', extra: 'w-7 h-7 text-[11px]' },
   normal: { separacion: '-space-x-2', extra: 'w-9 h-9 text-xs' },
 }
 
