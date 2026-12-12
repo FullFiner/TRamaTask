@@ -1,25 +1,22 @@
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowLeft } from 'lucide-react'
 import { useAuth } from '../features/auth/AuthContext'
 import ListaMiembros from '../features/proyectos/ListaMiembros'
 import PanelInvitacion from '../features/proyectos/PanelInvitacion'
 import PanelProyecto from '../features/proyectos/PanelProyecto'
 import PanelUsuario from '../features/proyectos/PanelUsuario'
-import EtiquetaRol from '../features/proyectos/EtiquetaRol'
 import { listarMiembros, obtenerCodigo, obtenerProyecto } from '../features/proyectos/api'
 import { asignarEncargados, crearTarea, listarTareas } from '../features/tareas/api'
-import { armarArbol, cerradasHaciaArriba, limiteFecha, textoReapertura } from '../features/tareas/arbol'
+import { armarArbol, cerradasHaciaArriba, limiteFecha, porcentajeProyecto, textoReapertura } from '../features/tareas/arbol'
 import { candidatosNuevaTarea, type Yo } from '../features/tareas/permisos'
 import { asignarColores, ColoresContext, FijarColoresContext } from '../lib/colores'
 import { useEnVivo } from '../lib/enVivo'
 import FormularioTarea, { type ValoresTarea } from '../features/tareas/FormularioTarea'
 import PanelTarea from '../features/tareas/PanelTarea'
 import Mapa from '../features/mapa/Mapa'
+import BarraProyecto from '../features/mapa/BarraProyecto'
 import { usePlegados } from '../features/mapa/usePlegados'
 import PanelLateral from '../components/PanelLateral'
-import Icono from '../components/Icono'
-import Tooltip from '../components/Tooltip'
 import Cargando from '../components/Cargando'
 import type {
   MiembroConUsuario,
@@ -67,7 +64,7 @@ function VistaProyecto({ id }: { id: string }) {
   const [panel, setPanel] = useState<Panel>(tareaPedida ? { tipo: 'tarea', id: tareaPedida } : null)
   const [visita, setVisita] = useState(ubicacion.key)
   const [creandoEn, setCreandoEn] = useState<{ padre: string | null } | null>(null)
-  const { plegados, alternar } = usePlegados(id)
+  const { plegados, alternar, plegarTodos, desplegarTodos } = usePlegados(id)
 
   if (visita !== ubicacion.key) {
     setVisita(ubicacion.key)
@@ -131,6 +128,15 @@ function VistaProyecto({ id }: { id: string }) {
   const abrirProyecto = useCallback(() => setPanel({ tipo: 'proyecto' }), [])
   const abrirUsuario = useCallback((idUsuario: string) => setPanel({ tipo: 'usuario', id: idUsuario }), [])
   const pedirNuevaTarea = useCallback((padre: string | null) => setCreandoEn({ padre }), [])
+  const abrirMiembros = useCallback(() => setPanel({ tipo: 'miembros' }), [])
+  const plegarTodo = useCallback(
+    () => plegarTodos([...arbol.hijosDe.keys()].filter((clave): clave is string => clave !== null)),
+    [arbol, plegarTodos],
+  )
+  const miembrosOrdenados = useMemo(
+    () => [...(datos?.miembros ?? [])].sort((a, b) => a.unido_en.localeCompare(b.unido_en)).map((m) => m.usuario),
+    [datos],
+  )
 
   if (datos === null) return <Cargando />
 
@@ -182,36 +188,6 @@ function VistaProyecto({ id }: { id: string }) {
   return (
     <ColoresContext.Provider value={colores}>
       <div className="flex flex-col h-[calc(100dvh-3.5rem)]">
-        <div className="flex items-center gap-3 px-4 h-12 border-b border-borde shrink-0">
-          <Tooltip texto="Mis proyectos" lado="abajo">
-            <Link
-              to="/perfil"
-              aria-label="Mis proyectos"
-              className="w-8 h-8 flex items-center justify-center rounded-control text-pendiente hover:text-texto hover:bg-elevada transition shrink-0"
-            >
-              <Icono icono={ArrowLeft} tamano="grande" />
-            </Link>
-          </Tooltip>
-          <button
-            type="button"
-            onClick={abrirProyecto}
-            className="font-semibold truncate hover:text-acento cursor-pointer min-w-0"
-          >
-            {proyecto.nombre}
-          </button>
-          <span className="hidden sm:inline">
-            <EtiquetaRol rol={miRol} />
-          </span>
-          <div className="flex-1" />
-          <button
-            type="button"
-            onClick={() => setPanel({ tipo: 'miembros' })}
-            className="text-sm border border-borde rounded-lg px-3 py-1.5 hover:bg-tarjeta cursor-pointer shrink-0"
-          >
-            Miembros ({miembros.length})
-          </button>
-        </div>
-
         <div className="relative flex-1 overflow-hidden">
           <Mapa
             proyecto={proyecto}
@@ -220,19 +196,36 @@ function VistaProyecto({ id }: { id: string }) {
             yo={yo}
             plegados={plegados}
             seleccionada={seleccionada}
+            panelAbierto={panel !== null}
             alPlegar={alternar}
+            alPlegarTodo={plegarTodo}
+            alDesplegarTodo={desplegarTodos}
             alAbrirTarea={abrirTarea}
             alAbrirProyecto={abrirProyecto}
             alCrearTarea={pedirNuevaTarea}
           />
 
-          {arbol.porId.size === 0 && (
-            <div className="absolute top-6 left-1/2 -translate-x-1/2 z-10 bg-tarjeta border border-borde rounded-xl px-4 py-2 text-sm text-texto/80 shadow-lg text-center max-w-[90%]">
-              {yo.esLider
-                ? 'Empieza con el botón "+ Tarea" del proyecto.'
-                : 'El líder todavía no crea tareas.'}
+          <div
+            className={`pointer-events-none absolute inset-x-0 top-0 z-20 p-3 flex flex-col items-center gap-3 transition-[right] duration-300 ease-suave ${panel ? 'sm:right-[420px]' : ''}`}
+          >
+            <div className="w-full">
+              <BarraProyecto
+                nombre={proyecto.nombre}
+                porcentaje={porcentajeProyecto(arbol)}
+                miembros={miembrosOrdenados}
+                miRol={miRol}
+                alAbrirProyecto={abrirProyecto}
+                alAbrirMiembros={abrirMiembros}
+              />
             </div>
-          )}
+            {arbol.porId.size === 0 && (
+              <div className="vidrio border border-borde rounded-full px-4 py-2 text-sm text-texto/80 shadow-nivel-2 text-center max-w-[90%] animate-entrar">
+                {yo.esLider
+                  ? 'Empieza con el botón "+ Tarea" del proyecto.'
+                  : 'El líder todavía no crea tareas.'}
+              </div>
+            )}
+          </div>
 
           {panel?.tipo === 'proyecto' && (
             <PanelLateral titulo="Proyecto" alCerrar={() => setPanel(null)}>

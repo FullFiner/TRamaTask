@@ -1,7 +1,10 @@
 import { memo } from 'react'
 import { Handle, Position, type Node, type NodeProps } from '@xyflow/react'
+import { CalendarDays, ListTree, Plus } from 'lucide-react'
 import { ALTO_PROYECTO, ANCHO_PROYECTO } from './acomodo'
 import { formatearFecha } from '../../lib/fechas'
+import AnilloProgreso from '../../components/AnilloProgreso'
+import Icono from '../../components/Icono'
 
 export type DatosNodoProyecto = {
   nombre: string
@@ -23,25 +26,29 @@ function NodoProyecto({ data }: NodeProps<NodoProyectoTipo>) {
   return (
     <div
       style={{ width: ANCHO_PROYECTO, height: ALTO_PROYECTO }}
-      className={`relative rounded-2xl border-2 bg-gradient-to-br from-[#1B2547] to-tarjeta px-4 py-3 flex flex-col justify-between cursor-pointer shadow-xl shadow-black/40 ${seleccionado ? 'border-acento ring-4 ring-acento/25' : 'border-acento/60'}`}
+      className={`relative rounded-panel border bg-linear-to-br from-elevada to-tarjeta pl-4 pr-5 flex items-center gap-4 cursor-pointer animate-respirar ${seleccionado ? 'border-acento ring-4 ring-acento/25' : 'border-acento/50'}`}
     >
       <Handle type="source" position={Position.Right} id="fuente-der" style={estiloOculto} />
       <Handle type="source" position={Position.Left} id="fuente-izq" style={estiloOculto} />
 
-      <div className="flex items-start justify-between gap-2">
-        <p className="font-bold leading-tight line-clamp-2">{nombre}</p>
-        <span className="text-lg font-bold text-acento shrink-0">{porcentaje}%</span>
-      </div>
+      <AnilloProgreso porcentaje={porcentaje} tamano={76} grosor={6}>
+        <span className="font-titulo text-lg font-semibold tabular-nums">{porcentaje}%</span>
+      </AnilloProgreso>
 
-      <div className="flex flex-col gap-1.5">
-        <div className="h-1.5 rounded-full bg-fondo overflow-hidden">
-          <div className="h-full bg-lista transition-all" style={{ width: `${porcentaje}%` }} />
-        </div>
-        <div className="flex justify-between text-[11px] text-pendiente">
-          <span>
+      <div className="min-w-0 flex-1 flex flex-col gap-1.5">
+        <span className="text-[10px] font-semibold uppercase tracking-wider text-acento">Proyecto</span>
+        <p className="font-titulo font-semibold leading-tight line-clamp-2">{nombre}</p>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-pendiente">
+          <span className="flex items-center gap-1">
+            <Icono icono={ListTree} tamano="chico" className="w-3 h-3" />
             {cantidadTareas} {cantidadTareas === 1 ? 'tarea' : 'tareas'}
           </span>
-          {fechaLimite && <span>Entrega: {formatearFecha(fechaLimite)}</span>}
+          {fechaLimite && (
+            <span className="flex items-center gap-1">
+              <Icono icono={CalendarDays} tamano="chico" className="w-3 h-3" />
+              {formatearFecha(fechaLimite)}
+            </span>
+          )}
         </div>
       </div>
 
@@ -52,9 +59,10 @@ function NodoProyecto({ data }: NodeProps<NodoProyectoTipo>) {
             e.stopPropagation()
             data.alCrearTarea()
           }}
-          className="absolute -bottom-3.5 left-1/2 -translate-x-1/2 bg-acento text-fondo text-xs font-semibold rounded-full px-3 py-1 shadow-lg hover:brightness-110 cursor-pointer whitespace-nowrap"
+          className="absolute -bottom-4 left-1/2 -translate-x-1/2 inline-flex items-center gap-1.5 bg-linear-to-r from-acento to-violeta text-fondo text-xs font-semibold rounded-full pl-2.5 pr-3.5 h-8 shadow-nivel-2 hover:brightness-110 hover:shadow-brillo transition cursor-pointer whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-acento focus-visible:ring-offset-2 focus-visible:ring-offset-fondo"
         >
-          + Tarea
+          <Icono icono={Plus} tamano="chico" className="stroke-[2.5]" />
+          Tarea
         </button>
       )}
     </div>

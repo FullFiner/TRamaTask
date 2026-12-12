@@ -26,5 +26,19 @@ export function usePlegados(idProyecto: string) {
     [clave],
   )
 
-  return { plegados, alternar }
+  const plegarTodos = useCallback(
+    (ids: string[]) => {
+      const nuevo = new Set(ids)
+      localStorage.setItem(clave, JSON.stringify([...nuevo]))
+      setPlegados(nuevo)
+    },
+    [clave],
+  )
+
+  const desplegarTodos = useCallback(() => {
+    localStorage.setItem(clave, JSON.stringify([]))
+    setPlegados(new Set())
+  }, [clave])
+
+  return { plegados, alternar, plegarTodos, desplegarTodos }
 }

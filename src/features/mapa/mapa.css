@@ -1,25 +1,54 @@
 .mapa .react-flow {
   color-scheme: dark;
-  --xy-background-color: #0B1020;
+  --xy-background-color: var(--color-fondo);
+  --xy-background-pattern-color: var(--color-borde);
   --xy-node-background-color: transparent;
   --xy-node-border: none;
   --xy-node-boxshadow-hover: none;
   --xy-node-boxshadow-selected: none;
-  --xy-controls-button-background-color: #141B31;
-  --xy-controls-button-background-color-hover: #1C2442;
-  --xy-controls-button-color: #E8ECF8;
-  --xy-controls-button-color-hover: #FFFFFF;
-  --xy-controls-button-border-color: #26304D;
-  --xy-controls-box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
   --xy-attribution-background-color: transparent;
+  --xy-minimap-background-color: color-mix(in srgb, var(--color-tarjeta) 72%, transparent);
+  --xy-minimap-mask-background-color: color-mix(in srgb, var(--color-fondo) 65%, transparent);
+  --xy-minimap-mask-stroke-color: var(--color-acento);
+  --xy-minimap-mask-stroke-width: 1;
 }
 
 .mapa .react-flow__attribution a {
-  color: #8B97AA;
+  color: var(--color-pendiente);
 }
 
 .mapa .react-flow__node {
   padding: 0;
   border: none;
   background: transparent;
+}
+
+.mapa .react-flow__minimap {
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radius-tarjeta);
+  overflow: hidden;
+  box-shadow: var(--shadow-nivel-2);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+}
+
+.mapa .react-flow__node.nodo-entra {
+  animation: nodo-aparece 380ms ease-out both;
+}
+
+.mapa .react-flow__node.nodo-sale {
+  animation: nodo-desaparece 300ms ease-in both;
+  pointer-events: none;
+}
+
+@keyframes nodo-aparece {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes nodo-desaparece {
+  to {
+    opacity: 0;
+  }
 }
