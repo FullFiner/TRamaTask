@@ -34,11 +34,11 @@ export default function TarjetaProyecto({ item }: { item: MiProyecto }) {
       >
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-6 top-0 h-px bg-linear-to-r from-transparent via-acento to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+          className="pointer-events-none absolute inset-x-6 top-0 h-px bg-linear-to-r from-transparent via-acento to-transparent opacity-0 transition-opacity duration-250 group-hover:opacity-100"
         />
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute -top-16 left-1/2 -translate-x-1/2 w-56 h-28 rounded-full bg-acento/15 blur-2xl opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+          className="pointer-events-none absolute -top-16 left-1/2 -translate-x-1/2 w-56 h-28 rounded-full bg-acento/15 blur-2xl opacity-0 transition-opacity duration-250 group-hover:opacity-100"
         />
 
         <div className="relative flex items-start justify-between gap-3">

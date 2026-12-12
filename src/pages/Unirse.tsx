@@ -38,7 +38,7 @@ export default function Unirse() {
   if (info === undefined) return <Cargando bajoEncabezado />
 
   return (
-    <main className="relative min-h-[calc(100dvh-3.5rem)] px-4 py-12 flex items-center justify-center overflow-hidden">
+    <main className="relative min-h-[calc(100dvh-var(--alto-encabezado))] px-4 py-12 flex items-center justify-center overflow-hidden">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] h-[520px] max-w-[120vw] rounded-full bg-radial from-acento/14 via-violeta/6 to-transparent blur-2xl"

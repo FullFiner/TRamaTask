@@ -238,7 +238,7 @@ export default function PanelTarea({
         >
           <span
             aria-hidden="true"
-            className="absolute top-1 bottom-1 left-1 rounded-md border transition-[transform,background-color,border-color] duration-300 ease-suave"
+            className="absolute top-1 bottom-1 left-1 rounded-md border transition-[transform,background-color,border-color] duration-250 ease-suave"
             style={{
               width: 'calc((100% - 0.5rem) / 3)',
               transform: `translateX(${indiceEstado * 100}%)`,
@@ -342,7 +342,7 @@ export default function PanelTarea({
         })}
         <span
           aria-hidden="true"
-          className="absolute -bottom-px left-0 h-0.5 w-1/2 rounded-full bg-linear-to-r from-acento to-violeta transition-transform duration-300 ease-suave"
+          className="absolute -bottom-px left-0 h-0.5 w-1/2 rounded-full bg-linear-to-r from-acento to-violeta transition-transform duration-250 ease-suave"
           style={{ transform: `translateX(${pestana === 'avances' ? 100 : 0}%)` }}
         />
       </div>
@@ -509,7 +509,7 @@ export default function PanelTarea({
             <p className="text-xs text-pendiente">Puedes sumar a quienes son encargados de la tarea madre.</p>
           )}
           <SelectorUsuarios opciones={candidatos} elegidos={nuevos} alCambiar={setNuevos} />
-          <div className="flex gap-3 justify-end">
+          <div className="flex flex-col-reverse sm:flex-row gap-2 sm:gap-3 sm:justify-end">
             <Boton variante="secundario" anchoCompleto={false} alHacerClic={() => setAgregando(false)}>
               Cancelar
             </Boton>

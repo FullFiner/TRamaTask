@@ -266,7 +266,7 @@ function Lienzo({
       </ReactFlow>
 
       <div
-        className={`pointer-events-none absolute inset-x-0 bottom-0 z-10 p-3 flex items-end justify-center sm:justify-start transition-[right] duration-300 ease-suave ${panelAbierto ? 'sm:right-[420px]' : ''}`}
+        className={`pointer-events-none absolute inset-x-0 bottom-0 z-10 p-3 flex items-end justify-center sm:justify-start transition-[right] duration-250 ease-suave ${panelAbierto ? 'sm:right-[420px]' : ''}`}
       >
         <div className="hidden lg:block">
           <Leyenda />

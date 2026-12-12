@@ -67,7 +67,7 @@ function NodoTarea({ data }: NodeProps<NodoTareaTipo>) {
 
       {subtareasListas && (
         <span className="absolute -top-2.5 left-4 inline-flex items-center gap-1 bg-lista text-fondo text-[10px] font-semibold rounded-full px-2 py-0.5 shadow-nivel-1">
-          <Icono icono={Check} tamano="chico" className="w-3 h-3 stroke-[2.5]" />
+          <Icono icono={Check} tamano="mini" className="stroke-[2.5]" />
           Subtareas listas
         </span>
       )}
@@ -84,7 +84,7 @@ function NodoTarea({ data }: NodeProps<NodoTareaTipo>) {
         <EtiquetaEstado estado={tarea.estado} />
         {hijosTotal > 0 && (
           <span className="flex items-center gap-1 text-[11px] text-pendiente tabular-nums">
-            <Icono icono={ListTree} tamano="chico" className="w-3 h-3" />
+            <Icono icono={ListTree} tamano="mini" />
             {hijosListos}/{hijosTotal}
           </span>
         )}
@@ -98,7 +98,7 @@ function NodoTarea({ data }: NodeProps<NodoTareaTipo>) {
         )}
         {tarea.fecha_limite && (
           <span className={`flex items-center gap-1 text-[11px] ${vencida ? 'text-peligro font-semibold' : 'text-pendiente'}`}>
-            <Icono icono={CalendarDays} tamano="chico" className="w-3 h-3" />
+            <Icono icono={CalendarDays} tamano="mini" />
             {vencida ? 'Venció ' : ''}
             {formatearFecha(tarea.fecha_limite)}
           </span>

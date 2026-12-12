@@ -12,7 +12,7 @@ import Icono from './Icono'
 import Modal from './Modal'
 
 const estiloOpcion =
-  'w-full flex items-center gap-2.5 px-2.5 h-9 rounded-md text-sm text-left transition cursor-pointer outline-none focus-visible:bg-elevada'
+  'w-full flex items-center gap-2.5 px-2.5 h-9 rounded-md text-sm text-left transition cursor-pointer outline-none focus-visible:bg-elevada focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-acento/60'
 
 function Opcion({ icono, children, alHacerClic, peligro = false }: { icono: LucideIcon; children: ReactNode; alHacerClic: () => void; peligro?: boolean }) {
   return (

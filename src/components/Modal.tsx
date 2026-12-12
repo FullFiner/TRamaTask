@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import BotonIcono from './BotonIcono'
@@ -11,15 +11,57 @@ type Props = {
   children: ReactNode
 }
 
+const ENFOCABLES =
+  'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+
 export default function Modal({ titulo, abierto, alCerrar, icono, children }: Props) {
+  const caja = useRef<HTMLDivElement>(null)
+  const cerrar = useRef(alCerrar)
+
+  useEffect(() => {
+    cerrar.current = alCerrar
+  }, [alCerrar])
+
   useEffect(() => {
     if (!abierto) return
-    function alPresionar(e: KeyboardEvent) {
-      if (e.key === 'Escape') alCerrar()
+    const anterior = document.activeElement as HTMLElement | null
+    const elemento = caja.current
+    const conMouse = window.matchMedia('(pointer: fine)').matches
+    const campo = conMouse ? elemento?.querySelector<HTMLElement>('input:not([type="hidden"]):not([type="file"]), textarea') : null
+    ;(campo ?? elemento)?.focus({ preventScroll: true })
+
+    function esElDeArriba() {
+      const dialogos = document.querySelectorAll('[role="dialog"]')
+      return dialogos[dialogos.length - 1] === elemento
     }
+
+    function alPresionar(e: KeyboardEvent) {
+      if (!elemento || !esElDeArriba()) return
+      if (e.key === 'Escape') {
+        cerrar.current()
+        return
+      }
+      if (e.key !== 'Tab') return
+      const focos = [...elemento.querySelectorAll<HTMLElement>(ENFOCABLES)]
+      if (focos.length === 0) return
+      const primero = focos[0]
+      const ultimo = focos[focos.length - 1]
+      const actual = document.activeElement
+      if (e.shiftKey && (actual === primero || actual === elemento || !elemento.contains(actual))) {
+        e.preventDefault()
+        ultimo.focus()
+      } else if (!e.shiftKey && (actual === ultimo || !elemento.contains(actual))) {
+        e.preventDefault()
+        primero.focus()
+      }
+    }
+
     window.addEventListener('keydown', alPresionar)
-    return () => window.removeEventListener('keydown', alPresionar)
-  }, [abierto, alCerrar])
+    return () => {
+      window.removeEventListener('keydown', alPresionar)
+      if (anterior?.isConnected) anterior.focus({ preventScroll: true })
+    }
+  }, [abierto])
 
   if (!abierto) return null
 
@@ -27,10 +69,12 @@ export default function Modal({ titulo, abierto, alCerrar, icono, children }: Pr
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-fondo/70 backdrop-blur-sm animate-fundido" onClick={alCerrar} />
       <div
+        ref={caja}
         role="dialog"
         aria-modal="true"
         aria-label={titulo}
-        className="relative w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto vidrio border border-borde rounded-panel p-6 shadow-nivel-3 animate-modal"
+        tabIndex={-1}
+        className="relative w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto vidrio border border-borde rounded-panel p-5 sm:p-6 shadow-nivel-3 animate-modal outline-none"
       >
         <div className="flex items-start gap-3 mb-4">
           {icono}

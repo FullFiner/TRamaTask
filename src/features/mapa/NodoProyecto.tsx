@@ -40,12 +40,12 @@ function NodoProyecto({ data }: NodeProps<NodoProyectoTipo>) {
         <p className="font-titulo font-semibold leading-tight line-clamp-2">{nombre}</p>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-pendiente">
           <span className="flex items-center gap-1">
-            <Icono icono={ListTree} tamano="chico" className="w-3 h-3" />
+            <Icono icono={ListTree} tamano="mini" />
             {cantidadTareas} {cantidadTareas === 1 ? 'tarea' : 'tareas'}
           </span>
           {fechaLimite && (
             <span className="flex items-center gap-1">
-              <Icono icono={CalendarDays} tamano="chico" className="w-3 h-3" />
+              <Icono icono={CalendarDays} tamano="mini" />
               {formatearFecha(fechaLimite)}
             </span>
           )}

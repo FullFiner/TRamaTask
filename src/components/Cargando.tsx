@@ -66,7 +66,7 @@ export default function Cargando({ bajoEncabezado = false }: Props) {
     <main
       role="status"
       aria-live="polite"
-      className={`${bajoEncabezado ? 'h-[calc(100dvh-3.5rem)]' : 'min-h-dvh'} flex flex-col items-center justify-center gap-4 animate-fundido`}
+      className={`${bajoEncabezado ? 'h-[calc(100dvh-var(--alto-encabezado))]' : 'min-h-dvh'} flex flex-col items-center justify-center gap-4 animate-fundido`}
     >
       <NodosCargando />
       <span className="text-sm text-pendiente">Cargando</span>

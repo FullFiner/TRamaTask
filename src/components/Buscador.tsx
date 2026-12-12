@@ -36,7 +36,7 @@ export default function Buscador({ valor, alCambiar, marcador = 'Buscar proyecto
           type="button"
           onClick={() => alCambiar('')}
           aria-label="Limpiar búsqueda"
-          className="absolute right-1.5 w-6 h-6 flex items-center justify-center rounded-md text-pendiente hover:text-texto hover:bg-elevada transition cursor-pointer"
+          className="absolute right-1.5 w-6 h-6 flex items-center justify-center rounded-md text-pendiente hover:text-texto hover:bg-elevada transition cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-acento"
         >
           <Icono icono={X} tamano="chico" />
         </button>

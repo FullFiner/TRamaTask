@@ -215,7 +215,7 @@ export default function Campana() {
             {avisos?.length === 0 && (
               <div className="px-6 py-10 flex flex-col items-center text-center gap-2">
                 <span className="w-14 h-14 mb-1 rounded-full bg-acento/10 border border-acento/25 text-acento flex items-center justify-center shadow-brillo">
-                  <Icono icono={BellRing} tamano="grande" className="w-6 h-6" />
+                  <Icono icono={BellRing} tamano="enorme" />
                 </span>
                 <p className="font-titulo text-base font-semibold">Estás al día</p>
                 <p className="text-xs text-pendiente max-w-60">
@@ -236,7 +236,7 @@ export default function Campana() {
                         <button
                           type="button"
                           onClick={() => abrirAviso(a)}
-                          className={`w-full flex gap-3 px-4 py-3 text-left transition hover:bg-elevada/60 cursor-pointer outline-none focus-visible:bg-elevada/60 ${a.leida ? '' : 'bg-acento/[0.05]'}`}
+                          className={`w-full flex gap-3 px-4 py-3 text-left transition hover:bg-elevada/60 cursor-pointer outline-none focus-visible:bg-elevada/60 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-acento/60 ${a.leida ? '' : 'bg-acento/[0.05]'}`}
                         >
                           <span className="relative shrink-0 self-start">
                             <Avatar usuario={a.actor ?? undefined} nombre={a.actor?.nombre_visible ?? '?'} />

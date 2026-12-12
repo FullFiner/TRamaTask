@@ -1,11 +1,13 @@
+import { lazy } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
-import Login from './pages/Login'
-import Registro from './pages/Registro'
-import Perfil from './pages/Perfil'
-import Proyecto from './pages/Proyecto'
-import Unirse from './pages/Unirse'
 import RutaPrivada from './features/auth/RutaPrivada'
 import RutaPublica from './features/auth/RutaPublica'
+
+const Login = lazy(() => import('./pages/Login'))
+const Registro = lazy(() => import('./pages/Registro'))
+const Perfil = lazy(() => import('./pages/Perfil'))
+const Proyecto = lazy(() => import('./pages/Proyecto'))
+const Unirse = lazy(() => import('./pages/Unirse'))
 
 export default function App() {
   return (

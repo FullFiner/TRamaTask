@@ -82,7 +82,7 @@ function Contenido({ para, idProyecto, tarea, alCerrar, alLanzar }: Omit<Props, 
               <ImagenRamazo
                 tipo={r.tipo}
                 decorativa
-                className={`transition duration-300 ease-rebote ${activo ? 'scale-115 -rotate-6' : 'group-hover:scale-105 group-hover:-rotate-3'}`}
+                className={`transition duration-250 ease-rebote ${activo ? 'scale-115 -rotate-6' : 'group-hover:scale-105 group-hover:-rotate-3'}`}
               />
               <span className={`text-xs ${activo ? 'text-acento font-semibold' : 'text-pendiente'}`}>{r.nombre}</span>
             </button>
@@ -101,7 +101,7 @@ function Contenido({ para, idProyecto, tarea, alCerrar, alLanzar }: Omit<Props, 
             type="button"
             onClick={() => setConTarea(false)}
             aria-label="Quitar la tarea"
-            className="w-5 h-5 flex items-center justify-center rounded-full hover:bg-elevada hover:text-texto text-pendiente transition cursor-pointer"
+            className="w-5 h-5 flex items-center justify-center rounded-full hover:bg-elevada hover:text-texto text-pendiente transition cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-acento"
           >
             <Icono icono={X} tamano="chico" />
           </button>
@@ -124,7 +124,7 @@ function Contenido({ para, idProyecto, tarea, alCerrar, alLanzar }: Omit<Props, 
 
       {error && <Aviso tipo="error" texto={error} />}
 
-      <div className="flex gap-3 justify-end">
+      <div className="flex flex-col-reverse sm:flex-row gap-2 sm:gap-3 sm:justify-end">
         <Boton variante="secundario" anchoCompleto={false} alHacerClic={alCerrar}>
           Cancelar
         </Boton>

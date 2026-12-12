@@ -97,7 +97,7 @@ function Contenido({
       <form onSubmit={enviar} className="flex flex-col gap-4">
         {contexto && <p className="text-xs text-pendiente -mt-2">{contexto}</p>}
         {advertencia && (
-          <p className="text-xs border border-revision/40 bg-revision/10 text-revision rounded-lg px-3 py-2">
+          <p className="text-xs border border-revision/35 bg-revision/10 text-revision rounded-control px-3 py-2">
             {advertencia}
           </p>
         )}
@@ -124,7 +124,7 @@ function Contenido({
             <button
               type="button"
               onClick={() => cambiar('fecha_limite', '')}
-              className={`text-xs text-pendiente hover:text-texto cursor-pointer ${ayudaFecha ? 'mb-8' : 'mb-3'}`}
+              className={`text-xs text-pendiente hover:text-texto transition-colors rounded px-1 cursor-pointer ${ayudaFecha ? 'mb-8' : 'mb-3'}`}
             >
               Quitar
             </button>
@@ -132,7 +132,7 @@ function Contenido({
         </div>
         {opcionesEncargados && opcionesEncargados.length > 0 && (
           <div className="flex flex-col gap-1.5">
-            <p className="text-sm text-texto/80">Encargados</p>
+            <p className="text-sm font-medium text-texto/80">Encargados</p>
             {notaEncargados && <p className="text-xs text-pendiente">{notaEncargados}</p>}
             <SelectorUsuarios
               opciones={opcionesEncargados}
@@ -142,12 +142,12 @@ function Contenido({
           </div>
         )}
         {error && <Aviso tipo="error" texto={error} />}
-        <div className="flex gap-3 justify-end">
+        <div className="flex flex-col-reverse sm:flex-row gap-2 sm:gap-3 sm:justify-end">
           <Boton variante="secundario" anchoCompleto={false} alHacerClic={alCerrar}>
             Cancelar
           </Boton>
-          <Boton tipo="submit" anchoCompleto={false} deshabilitado={enviando}>
-            {enviando ? 'Guardando...' : textoBoton}
+          <Boton tipo="submit" anchoCompleto={false} cargando={enviando}>
+            {textoBoton}
           </Boton>
         </div>
       </form>

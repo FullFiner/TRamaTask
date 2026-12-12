@@ -273,7 +273,7 @@ function VistaProyecto({ id }: { id: string }) {
 
   return (
     <ColoresContext.Provider value={colores}>
-      <div className="flex flex-col h-[calc(100dvh-3.5rem)]">
+      <div className="flex flex-col h-[calc(100dvh-var(--alto-encabezado))]">
         <div className="relative flex-1 overflow-hidden">
           <Mapa
             proyecto={proyecto}
@@ -292,7 +292,7 @@ function VistaProyecto({ id }: { id: string }) {
           />
 
           <div
-            className={`pointer-events-none absolute inset-x-0 top-0 z-20 p-3 flex flex-col items-center gap-3 transition-[right] duration-300 ease-suave ${panel ? 'sm:right-[420px]' : ''}`}
+            className={`pointer-events-none absolute inset-x-0 top-0 z-20 p-3 flex flex-col items-center gap-3 transition-[right] duration-250 ease-suave ${panel ? 'sm:right-[420px]' : ''}`}
           >
             <div className="w-full">
               <BarraProyecto

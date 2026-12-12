@@ -187,7 +187,7 @@ export default function MiPerfil() {
             maximo={40}
           />
           {error && <Aviso tipo="error" texto={error} />}
-          <div className="flex gap-3 justify-end">
+          <div className="flex flex-col-reverse sm:flex-row gap-2 sm:gap-3 sm:justify-end">
             <Boton variante="secundario" anchoCompleto={false} alHacerClic={() => setEditando(false)}>
               Cancelar
             </Boton>

@@ -27,13 +27,18 @@ export default function Encabezado() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-borde vidrio">
-      <div className="max-w-5xl mx-auto px-4 h-14 flex items-center gap-4">
+      <div className="max-w-5xl mx-auto px-3 sm:px-4 h-(--alto-encabezado) flex items-center gap-3 sm:gap-4">
         <Link
           to="/perfil"
           aria-label="Tramatask, mis proyectos"
           className="shrink-0 rounded-control outline-none focus-visible:ring-2 focus-visible:ring-acento"
         >
-          <Logo tamano={26} />
+          <span className="sm:hidden">
+            <Logo conTexto={false} tamano={26} />
+          </span>
+          <span className="hidden sm:inline-flex">
+            <Logo tamano={26} />
+          </span>
         </Link>
         <div className="flex-1 flex justify-center">
           {enPerfil && (

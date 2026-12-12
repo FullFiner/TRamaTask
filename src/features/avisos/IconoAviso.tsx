@@ -26,7 +26,7 @@ export default function IconoAviso({ tipo, tipoRamazo }: Props) {
   const { icono, estilo } = iconos[tipo]
   return (
     <span className={`w-5 h-5 rounded-full bg-elevada border border-borde flex items-center justify-center ${estilo}`}>
-      <Icono icono={icono} tamano="chico" className="w-3 h-3" />
+      <Icono icono={icono} tamano="mini" />
     </span>
   )
 }

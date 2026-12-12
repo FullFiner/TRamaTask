@@ -16,7 +16,7 @@ export default function SelectorUsuarios({ opciones, elegidos, alCambiar, etique
   }
 
   return (
-    <ul className="flex flex-col gap-1 max-h-48 overflow-y-auto">
+    <ul className="flex flex-col gap-1 max-h-48 overflow-y-auto p-0.5 -m-0.5">
       {opciones.map((u) => {
         const marcado = elegidos.includes(u.id)
         return (
@@ -24,7 +24,7 @@ export default function SelectorUsuarios({ opciones, elegidos, alCambiar, etique
             <button
               type="button"
               onClick={() => alternar(u.id)}
-              className={`w-full flex items-center gap-3 rounded-lg px-2 py-1.5 text-left border transition cursor-pointer ${marcado ? 'border-acento/60 bg-acento/10' : 'border-transparent hover:bg-fondo'}`}
+              className={`w-full flex items-center gap-3 rounded-control px-2 py-1.5 text-left border transition cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-acento ${marcado ? 'border-acento/60 bg-acento/10' : 'border-transparent hover:bg-elevada/60'}`}
             >
               <Avatar usuario={u} />
               <span className="text-sm flex-1 truncate">{u.nombre_visible}</span>

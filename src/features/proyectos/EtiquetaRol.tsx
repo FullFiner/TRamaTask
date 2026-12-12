@@ -8,7 +8,7 @@ export default function EtiquetaRol({ rol }: { rol: Rol }) {
 
   return (
     <span className={`inline-flex items-center gap-1 shrink-0 text-xs font-medium px-2 py-0.5 rounded-full border ${estilo}`}>
-      <Icono icono={esLider ? Crown : UserRound} tamano="chico" className="w-3 h-3" />
+      <Icono icono={esLider ? Crown : UserRound} tamano="chico" />
       {esLider ? 'Líder' : 'Agente'}
     </span>
   )

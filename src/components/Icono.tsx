@@ -2,14 +2,16 @@ import type { LucideIcon } from 'lucide-react'
 
 type Props = {
   icono: LucideIcon
-  tamano?: 'chico' | 'normal' | 'grande'
+  tamano?: 'mini' | 'chico' | 'normal' | 'grande' | 'enorme'
   className?: string
 }
 
 const pixeles = {
+  mini: 12,
   chico: 14,
   normal: 16,
   grande: 20,
+  enorme: 24,
 }
 
 export default function Icono({ icono: Componente, tamano = 'normal', className = '' }: Props) {

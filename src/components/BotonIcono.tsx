@@ -18,8 +18,8 @@ const variantes = {
 }
 
 const tamanos = {
-  chico: 'w-7 h-7',
-  normal: 'w-8 h-8',
+  chico: 'w-7 h-7 pointer-coarse:w-9 pointer-coarse:h-9',
+  normal: 'w-8 h-8 pointer-coarse:w-10 pointer-coarse:h-10',
 }
 
 export default function BotonIcono({

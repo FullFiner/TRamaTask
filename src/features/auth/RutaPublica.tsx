@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from './AuthContext'
 import Cargando from '../../components/Cargando'
@@ -9,5 +10,9 @@ export default function RutaPublica() {
 
   if (cargando) return <Cargando />
   if (sesion) return <Navigate to={desde ?? '/perfil'} replace />
-  return <Outlet />
+  return (
+    <Suspense fallback={<Cargando />}>
+      <Outlet />
+    </Suspense>
+  )
 }
