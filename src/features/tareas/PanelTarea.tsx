@@ -6,6 +6,7 @@ import Avatar from '../../components/Avatar'
 import Aviso from '../../components/Aviso'
 import Boton from '../../components/Boton'
 import Confirmar from '../../components/Confirmar'
+import EtiquetaEstado from '../../components/EtiquetaEstado'
 import Modal from '../../components/Modal'
 import FormularioTarea from './FormularioTarea'
 import SelectorUsuarios from './SelectorUsuarios'
@@ -331,9 +332,8 @@ export default function PanelTarea({
                       onClick={() => alAbrirTarea(h.id)}
                       className="w-full flex items-center gap-2 text-left text-sm rounded-lg px-2 py-1.5 hover:bg-tarjeta cursor-pointer"
                     >
-                      <span className="w-2 h-2 rounded-full shrink-0" style={{ background: colorEstado[h.estado] }} />
                       <span className="flex-1 truncate">{h.titulo}</span>
-                      <span className="text-xs text-pendiente">{nombreEstado[h.estado]}</span>
+                      <EtiquetaEstado estado={h.estado} />
                     </button>
                   </li>
                 ))}

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { Bell } from 'lucide-react'
 import Avatar from '../../components/Avatar'
+import Icono from '../../components/Icono'
 import { useAuth } from '../auth/AuthContext'
 import { useEnVivo } from '../../lib/enVivo'
 import { listarAvisos, marcarLeido, marcarTodosLeidos, type AvisoCompleto } from './api'
@@ -126,9 +128,10 @@ export default function Campana() {
         type="button"
         onClick={alternar}
         title="Avisos"
-        className={`relative w-9 h-9 flex items-center justify-center rounded-lg hover:bg-tarjeta cursor-pointer ${abierta ? 'bg-tarjeta' : ''}`}
+        aria-label="Avisos"
+        className={`relative w-9 h-9 flex items-center justify-center rounded-control text-pendiente hover:text-texto hover:bg-elevada transition cursor-pointer ${abierta ? 'bg-elevada text-texto' : ''}`}
       >
-        <span className="text-lg leading-none">🔔</span>
+        <Icono icono={Bell} tamano="grande" />
         {sinLeer > 0 && (
           <span className="absolute -top-0.5 -right-0.5 min-w-[1.15rem] h-[1.15rem] px-1 rounded-full bg-acento text-fondo text-[0.65rem] font-bold flex items-center justify-center">
             {sinLeer > 9 ? '9+' : sinLeer}

@@ -1,8 +1,10 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
+import { Leaf, Moon } from 'lucide-react'
 import { useAuth } from './AuthContext'
 import { useUsuario } from './UsuarioContext'
 import { guardarAceptaRamazos, guardarApodo, quitarFoto, subirFoto } from './usuarios'
 import Avatar from '../../components/Avatar'
+import Icono from '../../components/Icono'
 import Campo from '../../components/Campo'
 import Boton from '../../components/Boton'
 import Aviso from '../../components/Aviso'
@@ -140,7 +142,10 @@ export default function MiPerfil() {
 
       <div className="mt-5 pt-4 border-t border-borde flex items-center gap-4">
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-medium">{usuario.acepta_ramazos ? '🌿 Recibir ramazos' : '🌙 Modo tranquilo'}</p>
+          <p className="flex items-center gap-2 text-sm font-medium">
+            <Icono icono={usuario.acepta_ramazos ? Leaf : Moon} className={usuario.acepta_ramazos ? 'text-lista' : 'text-acento'} />
+            {usuario.acepta_ramazos ? 'Recibir ramazos' : 'Modo tranquilo'}
+          </p>
           <p className="text-xs text-pendiente">
             {usuario.acepta_ramazos
               ? 'Tus compañeros pueden lanzarte ramazos. Apágalo si prefieres que no te lleguen.'

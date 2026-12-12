@@ -8,10 +8,10 @@ export default function Encabezado() {
   const { usuario } = useUsuario()
 
   return (
-    <header className="sticky top-0 z-40 border-b border-borde bg-fondo/80 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-borde vidrio">
       <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-4">
-        <Link to="/perfil" className="text-lg font-bold tracking-tight">
-          Trama<span className="text-acento">task</span>
+        <Link to="/perfil" className="font-titulo text-xl font-semibold tracking-tight">
+          Trama<span className="bg-linear-to-r from-acento to-violeta bg-clip-text text-transparent">task</span>
         </Link>
         <div className="flex items-center gap-3">
           <Campana />

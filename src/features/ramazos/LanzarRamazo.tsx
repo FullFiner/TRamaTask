@@ -1,8 +1,10 @@
 import { useState } from 'react'
+import { Leaf, X } from 'lucide-react'
 import Modal from '../../components/Modal'
 import Campo from '../../components/Campo'
 import Boton from '../../components/Boton'
 import Aviso from '../../components/Aviso'
+import Icono from '../../components/Icono'
 import { lanzarRamazo } from './api'
 import { RAMAZOS, type Ramazo } from './catalogo'
 import { mensajeError } from '../../lib/mensajeError'
@@ -75,10 +77,10 @@ function Contenido({ para, idProyecto, tarea, alCerrar, alLanzar }: Omit<Props, 
           <button
             type="button"
             onClick={() => setConTarea(false)}
-            title="Quitar la tarea"
-            className="w-5 h-5 rounded-full hover:bg-fondo text-pendiente cursor-pointer"
+            aria-label="Quitar la tarea"
+            className="w-5 h-5 flex items-center justify-center rounded-full hover:bg-elevada hover:text-texto text-pendiente transition cursor-pointer"
           >
-            ✕
+            <Icono icono={X} tamano="chico" />
           </button>
         </div>
       )}
@@ -92,7 +94,10 @@ function Contenido({ para, idProyecto, tarea, alCerrar, alLanzar }: Omit<Props, 
         marcador={elegido.texto}
       />
 
-      <p className="text-xs text-pendiente">Siempre con cariño 🌿 Máximo 3 por hora a la misma persona.</p>
+      <p className="flex items-center gap-1.5 text-xs text-pendiente">
+        <Icono icono={Leaf} tamano="chico" className="text-lista" />
+        Siempre con cariño. Máximo 3 por hora a la misma persona.
+      </p>
 
       {error && <Aviso tipo="error" texto={error} />}
 

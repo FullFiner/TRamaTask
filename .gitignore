@@ -11,6 +11,7 @@ dist-ssr
 !.env.example
 
 CLAUDE.md
+docs/DISENO.md
 
 .vscode/*
 !.vscode/extensions.json

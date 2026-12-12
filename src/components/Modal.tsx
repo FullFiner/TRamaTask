@@ -21,13 +21,14 @@ export default function Modal({ titulo, abierto, alCerrar, children }: Props) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/60" onClick={alCerrar} />
+      <div className="absolute inset-0 bg-fondo/70 backdrop-blur-sm" onClick={alCerrar} />
       <div
         role="dialog"
         aria-modal="true"
-        className="relative w-full max-w-md bg-tarjeta border border-borde rounded-2xl p-6 shadow-2xl shadow-black/40"
+        aria-label={titulo}
+        className="relative w-full max-w-md vidrio border border-borde rounded-panel p-6 shadow-nivel-3"
       >
-        <h2 className="text-lg font-semibold mb-4">{titulo}</h2>
+        <h2 className="text-xl font-semibold mb-4">{titulo}</h2>
         {children}
       </div>
     </div>

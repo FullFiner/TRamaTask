@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import { AtSign, LockKeyhole, Mail, UserRound } from 'lucide-react'
 import TarjetaAuth from '../components/TarjetaAuth'
 import Campo from '../components/Campo'
 import Boton from '../components/Boton'
@@ -58,15 +59,15 @@ export default function Registro() {
   return (
     <TarjetaAuth subtitulo={vieneDeInvitacion ? "Crea tu cuenta para aceptar la invitación" : "Crea tu cuenta para empezar a organizar"}>
       <form onSubmit={enviar} className="flex flex-col gap-4">
-        <Campo etiqueta="Nombre real" valor={nombre} alCambiar={setNombre} autoComplete="name" />
-        <Campo etiqueta="Apodo (opcional)" valor={apodo} alCambiar={setApodo} autoComplete="nickname" />
-        <Campo etiqueta="Correo" tipo="email" valor={correo} alCambiar={setCorreo} autoComplete="email" />
-        <Campo etiqueta="Contraseña" tipo="password" valor={clave} alCambiar={setClave} autoComplete="new-password" />
-        <Campo etiqueta="Repetir contraseña" tipo="password" valor={repetirClave} alCambiar={setRepetirClave} autoComplete="new-password" />
+        <Campo etiqueta="Nombre real" icono={UserRound} valor={nombre} alCambiar={setNombre} autoComplete="name" />
+        <Campo etiqueta="Apodo (opcional)" icono={AtSign} valor={apodo} alCambiar={setApodo} autoComplete="nickname" />
+        <Campo etiqueta="Correo" tipo="email" icono={Mail} valor={correo} alCambiar={setCorreo} autoComplete="email" />
+        <Campo etiqueta="Contraseña" tipo="password" icono={LockKeyhole} valor={clave} alCambiar={setClave} autoComplete="new-password" />
+        <Campo etiqueta="Repetir contraseña" tipo="password" icono={LockKeyhole} valor={repetirClave} alCambiar={setRepetirClave} autoComplete="new-password" />
         {error && <Aviso tipo="error" texto={error} />}
         {exito && <Aviso tipo="exito" texto={exito} />}
         <div className="mt-2">
-          <Boton tipo="submit" deshabilitado={enviando}>
+          <Boton tipo="submit" cargando={enviando}>
             {enviando ? 'Creando cuenta...' : 'Crear cuenta'}
           </Boton>
         </div>

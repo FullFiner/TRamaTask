@@ -3,15 +3,73 @@
 @theme {
   --color-fondo: #0B1020;
   --color-tarjeta: #141B31;
+  --color-elevada: #1A2240;
   --color-borde: #26304D;
+  --color-borde-fuerte: #34416A;
   --color-texto: #E8ECF8;
   --color-acento: #6C8CFF;
+  --color-violeta: #9B7BFF;
   --color-pendiente: #8B97AA;
   --color-revision: #F2B84B;
   --color-lista: #4FD1A5;
+  --color-peligro: #F87171;
+
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --font-titulo: 'Bricolage Grotesque Variable', 'Inter Variable', system-ui, sans-serif;
+
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 2rem;
+  --text-3xl: 2rem;
+  --text-3xl--line-height: 2.5rem;
+
+  --radius-control: 8px;
+  --radius-tarjeta: 14px;
+  --radius-panel: 20px;
+
+  --shadow-nivel-1: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-nivel-2: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 4px 12px -2px rgb(0 0 0 / 0.45), 0 2px 4px rgb(0 0 0 / 0.2);
+  --shadow-nivel-3: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 24px 48px -12px rgb(0 0 0 / 0.65), 0 8px 16px rgb(0 0 0 / 0.3);
+  --shadow-brillo: inset 0 1px 0 rgb(255 255 255 / 0.25), 0 8px 24px -6px color-mix(in srgb, var(--color-acento) 65%, transparent);
+  --shadow-brillo-peligro: inset 0 1px 0 rgb(255 255 255 / 0.25), 0 8px 24px -6px color-mix(in srgb, var(--color-peligro) 55%, transparent);
+
+  --ease-suave: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-body {
-  @apply bg-fondo text-texto antialiased;
-  font-family: system-ui, sans-serif;
+@utility vidrio {
+  background-color: color-mix(in srgb, var(--color-tarjeta) 72%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+}
+
+@layer base {
+  body {
+    @apply bg-fondo text-texto antialiased;
+    font-feature-settings: 'cv11', 'ss03';
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-titulo);
+    letter-spacing: -0.01em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
+import { ArrowLeft } from 'lucide-react'
 import { useAuth } from '../features/auth/AuthContext'
 import ListaMiembros from '../features/proyectos/ListaMiembros'
 import PanelInvitacion from '../features/proyectos/PanelInvitacion'
@@ -17,6 +18,8 @@ import PanelTarea from '../features/tareas/PanelTarea'
 import Mapa from '../features/mapa/Mapa'
 import { usePlegados } from '../features/mapa/usePlegados'
 import PanelLateral from '../components/PanelLateral'
+import Icono from '../components/Icono'
+import Tooltip from '../components/Tooltip'
 import Cargando from '../components/Cargando'
 import type {
   MiembroConUsuario,
@@ -174,9 +177,15 @@ function VistaProyecto({ id }: { id: string }) {
     <ColoresContext.Provider value={colores}>
       <div className="flex flex-col h-[calc(100dvh-3.5rem)]">
         <div className="flex items-center gap-3 px-4 h-12 border-b border-borde shrink-0">
-          <Link to="/perfil" className="text-pendiente hover:text-texto text-sm shrink-0" title="Mis proyectos">
-            ←
-          </Link>
+          <Tooltip texto="Mis proyectos" lado="abajo">
+            <Link
+              to="/perfil"
+              aria-label="Mis proyectos"
+              className="w-8 h-8 flex items-center justify-center rounded-control text-pendiente hover:text-texto hover:bg-elevada transition shrink-0"
+            >
+              <Icono icono={ArrowLeft} tamano="grande" />
+            </Link>
+          </Tooltip>
           <button
             type="button"
             onClick={abrirProyecto}

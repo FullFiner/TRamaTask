@@ -1,7 +1,9 @@
 import { useRef, useState } from 'react'
+import { Leaf, Moon } from 'lucide-react'
 import Avatar from '../../components/Avatar'
 import Aviso from '../../components/Aviso'
 import Boton from '../../components/Boton'
+import Icono from '../../components/Icono'
 import LanzarRamazo from '../ramazos/LanzarRamazo'
 import RamazoVolando from '../ramazos/RamazoVolando'
 import { centroDe, type Punto } from '../ramazos/vuelo'
@@ -58,12 +60,13 @@ export default function PanelUsuario({ usuario, rol, arbol, esYo, idProyecto, ta
       {!esYo && rol && (
         <div className="flex flex-col gap-2">
           {usuario.acepta_ramazos ? (
-            <Boton variante="secundario" alHacerClic={() => setLanzando(true)}>
-              🌿 Lanzarle un ramazo
+            <Boton variante="secundario" icono={Leaf} alHacerClic={() => setLanzando(true)}>
+              Lanzarle un ramazo
             </Boton>
           ) : (
-            <p className="text-sm text-pendiente border border-borde rounded-lg px-3 py-2">
-              🌙 {usuario.nombre_visible} está en modo tranquilo y no recibe ramazos.
+            <p className="flex items-start gap-2 text-sm text-pendiente border border-borde rounded-control px-3 py-2">
+              <Icono icono={Moon} className="mt-0.5" />
+              <span>{usuario.nombre_visible} está en modo tranquilo y no recibe ramazos.</span>
             </p>
           )}
           {exito && <Aviso tipo="exito" texto={exito} />}

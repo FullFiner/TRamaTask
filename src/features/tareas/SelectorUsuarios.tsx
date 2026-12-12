@@ -1,4 +1,6 @@
+import { Check } from 'lucide-react'
 import Avatar from '../../components/Avatar'
+import Icono from '../../components/Icono'
 import type { UsuarioResumen } from '../../types/db'
 
 type Props = {
@@ -28,9 +30,9 @@ export default function SelectorUsuarios({ opciones, elegidos, alCambiar, etique
               <span className="text-sm flex-1 truncate">{u.nombre_visible}</span>
               {etiquetas?.get(u.id) && <span className="text-xs text-pendiente">{etiquetas.get(u.id)}</span>}
               <span
-                className={`w-5 h-5 rounded border flex items-center justify-center text-xs ${marcado ? 'bg-acento border-acento text-fondo' : 'border-borde'}`}
+                className={`w-5 h-5 rounded-md border flex items-center justify-center transition ${marcado ? 'bg-acento border-acento text-fondo' : 'border-borde'}`}
               >
-                {marcado ? '✓' : ''}
+                {marcado && <Icono icono={Check} tamano="chico" className="stroke-[2.5]" />}
               </span>
             </button>
           </li>

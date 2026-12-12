@@ -1,9 +1,11 @@
 import { useState } from 'react'
+import { Undo2 } from 'lucide-react'
 import Modal from '../../components/Modal'
 import Campo from '../../components/Campo'
 import Boton from '../../components/Boton'
 import Aviso from '../../components/Aviso'
 import Avatar from '../../components/Avatar'
+import Icono from '../../components/Icono'
 import { aprobarTarea, comentarRevision, devolverTarea } from './api'
 import {
   esEncargado,
@@ -168,9 +170,10 @@ export default function CajaRevision({ tarea, yo, usuarios, madresCerradas, alPe
         <button
           type="button"
           onClick={() => abrir('devolver')}
-          className="self-start text-xs text-pendiente hover:text-red-300 cursor-pointer"
+          className="self-start flex items-center gap-1.5 text-xs text-pendiente hover:text-peligro transition cursor-pointer"
         >
-          ↩ Devolver esta tarea con un comentario
+          <Icono icono={Undo2} tamano="chico" />
+          Devolver esta tarea con un comentario
         </button>
       )}
 

@@ -1,9 +1,12 @@
 import { memo } from 'react'
 import { Handle, Position, type Node, type NodeProps } from '@xyflow/react'
+import { Check, Minus, Plus } from 'lucide-react'
 import { ALTO_TAREA, ANCHO_TAREA, type Lado } from './acomodo'
 import { colorEstado, nombreEstado } from '../tareas/estados'
 import { estaVencida, formatearFecha } from '../../lib/fechas'
-import Avatar from '../../components/Avatar'
+import Icono from '../../components/Icono'
+import PilaAvatares from '../../components/PilaAvatares'
+import Tooltip from '../../components/Tooltip'
 import type { TareaConEncargados, UsuarioResumen } from '../../types/db'
 
 export type DatosNodoTarea = {
@@ -53,8 +56,9 @@ function NodoTarea({ data }: NodeProps<NodoTareaTipo>) {
       <Handle type="source" position={Position.Right} id="fuente-der" style={estiloOculto} />
 
       {subtareasListas && (
-        <span className="absolute -top-2.5 left-3 bg-lista text-fondo text-[10px] font-semibold rounded-full px-2 py-0.5 shadow">
-          ✓ Subtareas listas
+        <span className="absolute -top-2.5 left-3 inline-flex items-center gap-1 bg-lista text-fondo text-[10px] font-semibold rounded-full px-2 py-0.5 shadow-nivel-1">
+          <Icono icono={Check} tamano="chico" />
+          Subtareas listas
         </span>
       )}
 
@@ -67,19 +71,11 @@ function NodoTarea({ data }: NodeProps<NodoTareaTipo>) {
       </div>
 
       <div className="flex items-center justify-between gap-2">
-        <div className="flex -space-x-1.5">
-          {encargados.slice(0, 3).map((u) => (
-            <span key={u.id} className="rounded-full bg-fondo">
-              <Avatar usuario={u} tamano="chico" />
-            </span>
-          ))}
-          {encargados.length > 3 && (
-            <span className="w-5 h-5 rounded-full bg-fondo border border-borde text-[10px] text-pendiente flex items-center justify-center">
-              +{encargados.length - 3}
-            </span>
-          )}
-          {encargados.length === 0 && <span className="text-[11px] text-pendiente italic">Sin encargado</span>}
-        </div>
+        {encargados.length > 0 ? (
+          <PilaAvatares usuarios={encargados} />
+        ) : (
+          <span className="text-[11px] text-pendiente italic">Sin encargado</span>
+        )}
         {tarea.fecha_limite && (
           <span className={`text-[11px] ${vencida ? 'text-red-300 font-semibold' : 'text-pendiente'}`}>
             {vencida ? 'Venció ' : ''}
@@ -90,30 +86,34 @@ function NodoTarea({ data }: NodeProps<NodoTareaTipo>) {
 
       <div className={`absolute top-1/2 -translate-y-1/2 ${haciaAfuera} flex flex-col gap-1 z-10`}>
         {tieneHijos && (
-          <button
-            type="button"
-            title={plegada ? 'Mostrar subtareas' : 'Ocultar subtareas'}
-            onClick={(e) => {
-              e.stopPropagation()
-              data.alPlegar(tarea.id)
-            }}
-            className="min-w-6 h-6 px-1 rounded-full bg-fondo border border-borde text-[11px] text-texto hover:border-acento cursor-pointer"
-          >
-            {plegada ? `+${cantidadOcultas}` : '−'}
-          </button>
+          <Tooltip texto={plegada ? 'Mostrar subtareas' : 'Ocultar subtareas'}>
+            <button
+              type="button"
+              aria-label={plegada ? 'Mostrar subtareas' : 'Ocultar subtareas'}
+              onClick={(e) => {
+                e.stopPropagation()
+                data.alPlegar(tarea.id)
+              }}
+              className="min-w-6 h-6 px-1 flex items-center justify-center rounded-full bg-elevada border border-borde text-[11px] font-semibold text-texto hover:border-acento transition cursor-pointer"
+            >
+              {plegada ? `+${cantidadOcultas}` : <Icono icono={Minus} tamano="chico" />}
+            </button>
+          </Tooltip>
         )}
         {puedeCrear && !plegada && (
-          <button
-            type="button"
-            title="Agregar subtarea"
-            onClick={(e) => {
-              e.stopPropagation()
-              data.alCrearSubtarea(tarea.id)
-            }}
-            className="w-6 h-6 rounded-full bg-acento text-fondo text-sm font-bold leading-none hover:brightness-110 cursor-pointer"
-          >
-            +
-          </button>
+          <Tooltip texto="Agregar subtarea">
+            <button
+              type="button"
+              aria-label="Agregar subtarea"
+              onClick={(e) => {
+                e.stopPropagation()
+                data.alCrearSubtarea(tarea.id)
+              }}
+              className="w-6 h-6 flex items-center justify-center rounded-full bg-linear-to-br from-acento to-violeta text-fondo hover:brightness-110 hover:shadow-brillo transition cursor-pointer"
+            >
+              <Icono icono={Plus} tamano="chico" className="stroke-[2.5]" />
+            </button>
+          </Tooltip>
         )}
       </div>
     </div>
