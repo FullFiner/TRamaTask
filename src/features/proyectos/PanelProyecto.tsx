@@ -1,6 +1,12 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { CalendarDays, CalendarX, LogOut, Pencil, ShieldAlert, Trash2, TrendingUp } from 'lucide-react'
+import AnilloProgreso from '../../components/AnilloProgreso'
 import Boton from '../../components/Boton'
+import BotonIcono from '../../components/BotonIcono'
+import Icono from '../../components/Icono'
+import NumeroAnimado from '../../components/NumeroAnimado'
+import Seccion from '../../components/Seccion'
 import Confirmar from '../../components/Confirmar'
 import FormularioProyecto from './FormularioProyecto'
 import BorrarProyecto from './BorrarProyecto'
@@ -9,6 +15,7 @@ import { borrarProyecto, editarProyecto, sacarMiembro } from './api'
 import { porcentajeProyecto, type Arbol } from '../tareas/arbol'
 import { colorEstado, ESTADOS, nombreEstado } from '../tareas/estados'
 import { estaVencida, formatearFecha } from '../../lib/fechas'
+import { useToast } from '../../lib/toasts'
 import type { Proyecto, Rol } from '../../types/db'
 
 type Props = {
@@ -21,6 +28,7 @@ type Props = {
 
 export default function PanelProyecto({ proyecto, arbol, miRol, miId, alCambiar }: Props) {
   const navigate = useNavigate()
+  const avisar = useToast()
   const [editando, setEditando] = useState(false)
   const [borrando, setBorrando] = useState(false)
   const [saliendo, setSaliendo] = useState(false)
@@ -34,75 +42,80 @@ export default function PanelProyecto({ proyecto, arbol, miRol, miId, alCambiar 
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <div className="flex items-start justify-between gap-3">
-          <h2 className="text-xl font-semibold break-words">{proyecto.nombre}</h2>
+      <div className="flex flex-col gap-3">
+        <div className="flex items-start gap-2">
+          <h2 className="flex-1 min-w-0 text-2xl font-semibold leading-tight break-words">{proyecto.nombre}</h2>
+          {soyLider && (
+            <div className="-mr-1.5 -mt-0.5">
+              <BotonIcono icono={Pencil} texto="Editar proyecto" alHacerClic={() => setEditando(true)} />
+            </div>
+          )}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
           <EtiquetaRol rol={miRol} />
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-borde bg-elevada/60 px-2 py-0.5 text-xs font-medium">
+            <Icono icono={CalendarDays} tamano="chico" className="text-pendiente" />
+            {proyecto.fecha_limite ? `Entrega ${formatearFecha(proyecto.fecha_limite)}` : 'Sin fecha de entrega'}
+          </span>
         </div>
         {proyecto.descripcion ? (
-          <p className="text-sm text-texto/80 whitespace-pre-line">{proyecto.descripcion}</p>
+          <p className="text-sm text-texto/80 whitespace-pre-line break-words">{proyecto.descripcion}</p>
         ) : (
           <p className="text-sm text-pendiente italic">Sin descripción.</p>
         )}
       </div>
 
-      <section className="flex flex-col gap-3">
-        <div className="flex items-end justify-between">
-          <h3 className="text-xs uppercase tracking-wider text-pendiente">Avance</h3>
-          <span className="text-2xl font-bold text-acento">{porcentaje}%</span>
-        </div>
-        <div className="h-2 rounded-full bg-tarjeta overflow-hidden">
-          <div className="h-full bg-lista transition-all" style={{ width: `${porcentaje}%` }} />
+      <Seccion titulo="Avance" icono={TrendingUp}>
+        <div className="flex items-center gap-4 rounded-tarjeta border border-borde bg-tarjeta/60 p-4">
+          <AnilloProgreso porcentaje={porcentaje} tamano={68} grosor={6}>
+            <span className="font-titulo text-lg font-semibold tabular-nums">
+              <NumeroAnimado valor={porcentaje} />%
+            </span>
+          </AnilloProgreso>
+          <div className="flex-1 min-w-0 flex flex-col gap-1">
+            <p className="text-sm font-medium">
+              {porcentaje === 100 ? 'Todo listo' : porcentaje === 0 ? 'Recién empezando' : 'En marcha'}
+            </p>
+            <p className="text-xs text-pendiente">
+              {tareas.length} {tareas.length === 1 ? 'tarea en total' : 'tareas en total'}
+            </p>
+            {vencidas > 0 && (
+              <p className="flex items-center gap-1.5 text-xs font-medium text-peligro">
+                <Icono icono={CalendarX} tamano="chico" />
+                {vencidas} {vencidas === 1 ? 'tarea vencida' : 'tareas vencidas'}
+              </p>
+            )}
+          </div>
         </div>
         <div className="grid grid-cols-3 gap-2">
           {ESTADOS.map((estado) => (
-            <div key={estado} className="bg-tarjeta border border-borde rounded-xl p-3">
-              <p className="text-xl font-semibold" style={{ color: colorEstado[estado] }}>
+            <div key={estado} className="bg-tarjeta/60 border border-borde rounded-tarjeta p-3">
+              <p className="font-titulo text-xl font-semibold tabular-nums" style={{ color: colorEstado[estado] }}>
                 {tareas.filter((t) => t.estado === estado).length}
               </p>
-              <p className="text-xs text-pendiente">{nombreEstado[estado]}</p>
+              <p className="flex items-center gap-1.5 text-xs text-pendiente">
+                <span className="w-1.5 h-1.5 rounded-full" style={{ background: colorEstado[estado] }} />
+                {nombreEstado[estado]}
+              </p>
             </div>
           ))}
         </div>
-        {vencidas > 0 && (
-          <p className="text-sm text-red-300">
-            {vencidas} {vencidas === 1 ? 'tarea vencida' : 'tareas vencidas'}
-          </p>
-        )}
-      </section>
+      </Seccion>
 
-      <section className="flex flex-col gap-1">
-        <h3 className="text-xs uppercase tracking-wider text-pendiente">Fecha de entrega</h3>
-        <p className="text-sm">
-          {proyecto.fecha_limite ? formatearFecha(proyecto.fecha_limite) : <span className="text-pendiente italic">Sin fecha.</span>}
-        </p>
-      </section>
-
-      {soyLider && (
-        <Boton variante="secundario" alHacerClic={() => setEditando(true)}>
-          Editar proyecto
-        </Boton>
-      )}
-
-      <section className="border-t border-borde pt-5 flex flex-col gap-3">
-        <h3 className="text-xs uppercase tracking-wider text-pendiente">Zona de cuidado</h3>
-        <button
-          type="button"
-          onClick={() => setSaliendo(true)}
-          className="text-sm border border-borde rounded-lg px-4 py-2.5 hover:bg-tarjeta cursor-pointer"
-        >
-          Salir del proyecto
-        </button>
-        {soyLider && (
-          <button
-            type="button"
-            onClick={() => setBorrando(true)}
-            className="text-sm border border-red-400/50 text-red-300 rounded-lg px-4 py-2.5 hover:bg-red-400/10 cursor-pointer"
-          >
-            Borrar proyecto
-          </button>
-        )}
-      </section>
+      <div className="border-t border-borde/70 pt-5">
+        <Seccion titulo="Zona de cuidado" icono={ShieldAlert}>
+          <div className="flex flex-col gap-2">
+            <Boton variante="secundario" icono={LogOut} alHacerClic={() => setSaliendo(true)}>
+              Salir del proyecto
+            </Boton>
+            {soyLider && (
+              <Boton variante="cuidado" icono={Trash2} alHacerClic={() => setBorrando(true)}>
+                Borrar proyecto
+              </Boton>
+            )}
+          </div>
+        </Seccion>
+      </div>
 
       <FormularioProyecto
         abierto={editando}
@@ -119,6 +132,7 @@ export default function PanelProyecto({ proyecto, arbol, miRol, miId, alCambiar 
           await editarProyecto(proyecto.id, valores)
           await alCambiar()
           setEditando(false)
+          avisar('Proyecto guardado')
         }}
       />
 
@@ -129,6 +143,7 @@ export default function PanelProyecto({ proyecto, arbol, miRol, miId, alCambiar 
         alBorrar={async () => {
           await borrarProyecto(proyecto.id)
           navigate('/perfil', { replace: true })
+          avisar('Proyecto borrado')
         }}
       />
 
@@ -141,6 +156,7 @@ export default function PanelProyecto({ proyecto, arbol, miRol, miId, alCambiar 
         alConfirmar={async () => {
           await sacarMiembro(proyecto.id, miId)
           navigate('/perfil', { replace: true })
+          avisar('Saliste del proyecto')
         }}
       >
         Dejarás de ver este proyecto y se te quitará de tus tareas. Para volver necesitarás un link de invitación.

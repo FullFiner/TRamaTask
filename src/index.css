@@ -47,6 +47,53 @@
   --animate-nodo: nodo-entrar 650ms var(--ease-rebote) both;
   --animate-linea: linea-entrar 700ms var(--ease-suave) both;
   --animate-respirar: respirar 4s ease-in-out infinite;
+  --animate-panel: panel-entrar 320ms var(--ease-suave);
+  --animate-aparecer: aparecer 220ms var(--ease-suave);
+  --animate-fundido: fundido 200ms ease-out;
+  --animate-modal: modal-entrar 260ms var(--ease-suave);
+  --animate-toast: toast-entrar 360ms var(--ease-rebote);
+  --animate-toast-salir: toast-salir 200ms var(--ease-suave) forwards;
+
+  @keyframes panel-entrar {
+    from {
+      opacity: 0;
+      transform: translateX(32px);
+    }
+  }
+
+  @keyframes aparecer {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+
+  @keyframes fundido {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes modal-entrar {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.95);
+    }
+  }
+
+  @keyframes toast-entrar {
+    from {
+      opacity: 0;
+      transform: translateY(16px) scale(0.94);
+    }
+  }
+
+  @keyframes toast-salir {
+    to {
+      opacity: 0;
+      transform: translateX(24px) scale(0.96);
+    }
+  }
 
   @keyframes respirar {
     0%,
@@ -126,6 +173,63 @@
 @keyframes barrido {
   to {
     transform: translateX(100%);
+  }
+}
+
+@layer components {
+  .cargando-linea {
+    stroke-dasharray: 1;
+    animation: cargando-trazo 1.8s var(--ease-suave) infinite;
+  }
+
+  .cargando-nodo {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: cargando-pulso 1.8s var(--ease-suave) infinite;
+  }
+
+  .toast-tiempo {
+    transform-origin: left;
+    animation: toast-tiempo linear forwards;
+  }
+}
+
+@keyframes cargando-trazo {
+  0%,
+  15% {
+    stroke-dashoffset: 1;
+    opacity: 1;
+  }
+  50%,
+  82% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes cargando-pulso {
+  0%,
+  100% {
+    transform: scale(0.7);
+    opacity: 0.45;
+  }
+  30% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+  55% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes toast-tiempo {
+  to {
+    transform: scaleX(0);
   }
 }
 

@@ -10,10 +10,12 @@ import Boton from '../../components/Boton'
 import Aviso from '../../components/Aviso'
 import Confirmar from '../../components/Confirmar'
 import { mensajeError } from '../../lib/mensajeError'
+import { useToast } from '../../lib/toasts'
 
 export default function MiPerfil() {
   const { sesion } = useAuth()
   const { usuario, recargar } = useUsuario()
+  const avisar = useToast()
   const selector = useRef<HTMLInputElement>(null)
   const [editando, setEditando] = useState(false)
   const [apodo, setApodo] = useState('')
@@ -44,6 +46,7 @@ export default function MiPerfil() {
       await guardarApodo(usuario.id, apodo)
       await recargar()
       setEditando(false)
+      avisar(apodo.trim() ? 'Apodo guardado' : 'Apodo quitado')
     } catch (err) {
       setError(mensajeError(err))
     } finally {
@@ -60,6 +63,7 @@ export default function MiPerfil() {
     try {
       await subirFoto(usuario.id, archivo, usuario.foto_url)
       await recargar()
+      avisar('Foto actualizada')
     } catch (err) {
       setErrorFoto(mensajeError(err))
     } finally {
@@ -74,6 +78,7 @@ export default function MiPerfil() {
     try {
       await guardarAceptaRamazos(usuario.id, !usuario.acepta_ramazos)
       await recargar()
+      avisar(usuario.acepta_ramazos ? 'Modo tranquilo activado' : 'Vuelves a recibir ramazos', 'info')
     } catch (err) {
       setErrorModo(mensajeError(err))
     } finally {
@@ -92,7 +97,7 @@ export default function MiPerfil() {
           className="relative group rounded-full cursor-pointer disabled:cursor-wait shrink-0"
         >
           <Avatar usuario={usuario} tamano="grande" />
-          <span className="absolute inset-0 rounded-full bg-black/55 text-[11px] text-white font-medium flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
+          <span className="absolute inset-0 rounded-full bg-fondo/70 text-[11px] text-texto font-medium flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
             {subiendo ? '...' : 'Cambiar'}
           </span>
           {subiendo && <span className="absolute inset-0 rounded-full border-2 border-acento border-t-transparent animate-spin" />}
@@ -186,8 +191,8 @@ export default function MiPerfil() {
             <Boton variante="secundario" anchoCompleto={false} alHacerClic={() => setEditando(false)}>
               Cancelar
             </Boton>
-            <Boton tipo="submit" anchoCompleto={false} deshabilitado={enviando}>
-              {enviando ? 'Guardando...' : 'Guardar'}
+            <Boton tipo="submit" anchoCompleto={false} cargando={enviando}>
+              Guardar
             </Boton>
           </div>
         </form>
@@ -202,6 +207,7 @@ export default function MiPerfil() {
         alConfirmar={async () => {
           await quitarFoto(usuario.id, usuario.foto_url)
           await recargar()
+          avisar('Foto quitada')
         }}
       >
         Volverás a verte con tu inicial y tu color.

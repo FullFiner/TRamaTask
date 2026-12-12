@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Eye } from 'lucide-react'
 import Modal from '../../components/Modal'
 import Campo from '../../components/Campo'
 import Boton from '../../components/Boton'
@@ -108,7 +109,7 @@ function Contenido({ tarea, usuarios, roles, yo, advertencia, alCerrar, alEnviar
               type="button"
               disabled={o.desactivada}
               onClick={() => setDestino(o.valor)}
-              className={`flex flex-col gap-0.5 text-left rounded-xl border px-3 py-2 transition ${activa ? 'border-acento bg-acento/10' : 'border-borde hover:bg-fondo'} ${o.desactivada ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'}`}
+              className={`flex flex-col gap-0.5 text-left rounded-control border px-3 py-2 transition outline-none focus-visible:ring-2 focus-visible:ring-acento ${activa ? 'border-acento/70 bg-acento/10 shadow-nivel-1' : 'border-borde hover:bg-elevada/60 hover:border-borde-fuerte'} ${o.desactivada ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'}`}
             >
               <span className={`text-sm font-medium ${activa ? 'text-acento' : ''}`}>{o.titulo}</span>
               <span className="text-xs text-pendiente line-clamp-2">{o.detalle}</span>
@@ -131,18 +132,18 @@ function Contenido({ tarea, usuarios, roles, yo, advertencia, alCerrar, alEnviar
       />
 
       {advertencia && (
-        <p className="text-xs border border-revision/40 bg-revision/10 text-revision rounded-lg px-3 py-2">
+        <p className="text-xs border border-revision/35 bg-revision/10 text-revision rounded-control px-3 py-2">
           {advertencia}
         </p>
       )}
       {error && <Aviso tipo="error" texto={error} />}
 
-      <div className="flex gap-3 justify-end">
+      <div className="flex flex-col-reverse sm:flex-row gap-2 sm:gap-3 sm:justify-end">
         <Boton variante="secundario" anchoCompleto={false} alHacerClic={alCerrar}>
           Cancelar
         </Boton>
-        <Boton anchoCompleto={false} deshabilitado={enviando} alHacerClic={enviar}>
-          {enviando ? 'Enviando...' : 'Pedir revisión'}
+        <Boton anchoCompleto={false} icono={Eye} cargando={enviando} alHacerClic={enviar}>
+          Pedir revisión
         </Boton>
       </div>
     </div>

@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import Modal from './Modal'
 import Boton from './Boton'
 import Aviso from './Aviso'
+import IconoModal from './IconoModal'
 import { mensajeError } from '../lib/mensajeError'
 
 type Props = {
@@ -45,21 +46,21 @@ export default function Confirmar({
   }
 
   return (
-    <Modal titulo={titulo} abierto={abierto} alCerrar={cerrar}>
-      <div className="flex flex-col gap-4">
-        <div className="text-sm text-texto/80">{children}</div>
+    <Modal titulo={titulo} abierto={abierto} alCerrar={cerrar} icono={<IconoModal peligro={peligro} />}>
+      <div className="flex flex-col gap-5">
+        <div className="text-sm text-texto/80 sm:pl-13">{children}</div>
         {error && <Aviso tipo="error" texto={error} />}
-        <div className="flex gap-3 justify-end">
+        <div className="flex flex-col-reverse sm:flex-row gap-2 sm:gap-3 sm:justify-end">
           <Boton variante="secundario" anchoCompleto={false} alHacerClic={cerrar}>
             Cancelar
           </Boton>
           <Boton
             variante={peligro ? 'peligro' : 'primario'}
             anchoCompleto={false}
-            deshabilitado={enviando}
+            cargando={enviando}
             alHacerClic={confirmar}
           >
-            {enviando ? 'Un momento...' : textoBoton}
+            {textoBoton}
           </Boton>
         </div>
       </div>

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Undo2 } from 'lucide-react'
+import { Eye, MessageCircle, PenLine, ThumbsUp, Undo2, UserRoundCog } from 'lucide-react'
 import Modal from '../../components/Modal'
 import Campo from '../../components/Campo'
 import Boton from '../../components/Boton'
@@ -17,6 +17,7 @@ import {
   type Yo,
 } from './permisos'
 import { mensajeError } from '../../lib/mensajeError'
+import { useToast } from '../../lib/toasts'
 import { textoReapertura } from './arbol'
 import type { TareaConEncargados, UsuarioResumen } from '../../types/db'
 
@@ -31,8 +32,12 @@ type Props = {
   alCambiar: () => Promise<void>
 }
 
-const textos: Record<Accion, { titulo: string; boton: string; etiqueta: string; obligatorio: boolean; efecto: string }> = {
+const textos: Record<
+  Accion,
+  { titulo: string; boton: string; etiqueta: string; obligatorio: boolean; efecto: string; exito: string }
+> = {
   aprobar: {
+    exito: 'Tarea aprobada',
     titulo: 'Aprobar tarea',
     boton: 'Aprobar',
     etiqueta: 'Comentario (opcional)',
@@ -40,6 +45,7 @@ const textos: Record<Accion, { titulo: string; boton: string; etiqueta: string; 
     efecto: 'La tarea pasará a "Lista".',
   },
   cambios: {
+    exito: 'Pediste cambios',
     titulo: 'Pedir cambios',
     boton: 'Pedir cambios',
     etiqueta: '¿Qué falta o qué hay que corregir?',
@@ -47,6 +53,7 @@ const textos: Record<Accion, { titulo: string; boton: string; etiqueta: string; 
     efecto: 'La tarea volverá a "Pendiente" y el comentario quedará en los avances.',
   },
   devolver: {
+    exito: 'Tarea devuelta',
     titulo: 'Devolver tarea',
     boton: 'Devolver',
     etiqueta: '¿Por qué la devuelves?',
@@ -54,6 +61,7 @@ const textos: Record<Accion, { titulo: string; boton: string; etiqueta: string; 
     efecto: 'La tarea volverá a "Pendiente" y el comentario quedará en los avances.',
   },
   comentar: {
+    exito: 'Comentario enviado',
     titulo: 'Comentar',
     boton: 'Comentar',
     etiqueta: 'Tu comentario',
@@ -63,6 +71,7 @@ const textos: Record<Accion, { titulo: string; boton: string; etiqueta: string; 
 }
 
 export default function CajaRevision({ tarea, yo, usuarios, madresCerradas, alPedirDeNuevo, alCambiar }: Props) {
+  const avisar = useToast()
   const [accion, setAccion] = useState<Accion | null>(null)
   const [comentario, setComentario] = useState('')
   const [error, setError] = useState('')
@@ -98,6 +107,7 @@ export default function CajaRevision({ tarea, yo, usuarios, madresCerradas, alPe
       else if (accion === 'comentar') await comentarRevision(tarea.id, comentario)
       else await devolverTarea(tarea.id, comentario)
       await alCambiar()
+      avisar(textos[accion].exito)
       setAccion(null)
     } catch (e) {
       setError(mensajeError(e))
@@ -123,10 +133,15 @@ export default function CajaRevision({ tarea, yo, usuarios, madresCerradas, alPe
   return (
     <>
       {tarea.estado === 'en_revision' && (
-        <div className="border border-revision/40 bg-revision/10 rounded-xl p-4 flex flex-col gap-3">
-          <div>
-            <p className="text-sm font-semibold text-revision">{titulo}</p>
-            <p className="text-xs text-texto/70">{explicacion}</p>
+        <div className="border border-revision/35 bg-revision/10 rounded-tarjeta p-4 flex flex-col gap-3 animate-aparecer">
+          <div className="flex gap-3">
+            <span className="w-8 h-8 shrink-0 rounded-full bg-revision/15 text-revision flex items-center justify-center">
+              <Icono icono={Eye} />
+            </span>
+            <div>
+              <p className="text-sm font-semibold text-revision">{titulo}</p>
+              <p className="text-xs text-texto/70">{explicacion}</p>
+            </div>
           </div>
           {revisores.length > 0 && (
             <div className="flex items-center gap-2 flex-wrap">
@@ -141,14 +156,18 @@ export default function CajaRevision({ tarea, yo, usuarios, madresCerradas, alPe
           )}
           {(revisa || comenta) && (
             <div className="flex gap-2">
-              {revisa && <Boton alHacerClic={() => abrir('aprobar')}>Aprobar</Boton>}
               {revisa && (
-                <Boton variante="secundario" alHacerClic={() => abrir('cambios')}>
+                <Boton tamano="chico" icono={ThumbsUp} alHacerClic={() => abrir('aprobar')}>
+                  Aprobar
+                </Boton>
+              )}
+              {revisa && (
+                <Boton tamano="chico" variante="secundario" icono={PenLine} alHacerClic={() => abrir('cambios')}>
                   Pedir cambios
                 </Boton>
               )}
               {comenta && (
-                <Boton variante="secundario" alHacerClic={() => abrir('comentar')}>
+                <Boton tamano="chico" variante="secundario" icono={MessageCircle} alHacerClic={() => abrir('comentar')}>
                   Comentar
                 </Boton>
               )}
@@ -158,8 +177,9 @@ export default function CajaRevision({ tarea, yo, usuarios, madresCerradas, alPe
             <button
               type="button"
               onClick={alPedirDeNuevo}
-              className="self-start text-xs text-pendiente hover:text-acento cursor-pointer"
+              className="self-start flex items-center gap-1.5 text-xs text-pendiente hover:text-acento transition-colors cursor-pointer"
             >
+              <Icono icono={UserRoundCog} tamano="chico" />
               Cambiar a quién se le pide
             </button>
           )}
@@ -186,17 +206,17 @@ export default function CajaRevision({ tarea, yo, usuarios, madresCerradas, alPe
             </p>
             <Campo etiqueta={textos[accion].etiqueta} valor={comentario} alCambiar={setComentario} filas={3} maximo={2000} />
             {error && <Aviso tipo="error" texto={error} />}
-            <div className="flex gap-3 justify-end">
+            <div className="flex flex-col-reverse sm:flex-row gap-2 sm:gap-3 sm:justify-end">
               <Boton variante="secundario" anchoCompleto={false} alHacerClic={() => setAccion(null)}>
                 Cancelar
               </Boton>
               <Boton
                 variante={accion === 'aprobar' || accion === 'comentar' ? 'primario' : 'peligro'}
                 anchoCompleto={false}
-                deshabilitado={enviando}
+                cargando={enviando}
                 alHacerClic={confirmar}
               >
-                {enviando ? 'Un momento...' : textos[accion].boton}
+                {textos[accion].boton}
               </Boton>
             </div>
           </div>

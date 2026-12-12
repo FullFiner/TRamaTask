@@ -3,6 +3,7 @@ import Modal from '../../components/Modal'
 import Campo from '../../components/Campo'
 import Boton from '../../components/Boton'
 import Aviso from '../../components/Aviso'
+import IconoModal from '../../components/IconoModal'
 import { mensajeError } from '../../lib/mensajeError'
 
 type Props = {
@@ -36,11 +37,11 @@ function Contenido({ nombreProyecto, alBorrar, alCerrar }: Props) {
   }
 
   return (
-    <Modal titulo="Borrar proyecto" abierto alCerrar={alCerrar}>
+    <Modal titulo="Borrar proyecto" abierto alCerrar={alCerrar} icono={<IconoModal peligro />}>
       <div className="flex flex-col gap-4">
-        <div className="text-sm border border-red-400/40 bg-red-400/10 text-red-200 rounded-lg px-3 py-3 flex flex-col gap-1">
-          <p className="font-semibold">Esto no se puede deshacer.</p>
-          <p>Se borrarán todas las tareas, avances y miembros del proyecto.</p>
+        <div className="text-sm border border-peligro/35 bg-peligro/10 rounded-control px-3 py-3 flex flex-col gap-1">
+          <p className="font-semibold text-peligro">Esto no se puede deshacer.</p>
+          <p className="text-texto/80">Se borrarán todas las tareas, avances y miembros del proyecto.</p>
         </div>
         <p className="text-sm text-texto/80">
           Para confirmar, escribe el nombre del proyecto:{' '}
@@ -48,12 +49,12 @@ function Contenido({ nombreProyecto, alBorrar, alCerrar }: Props) {
         </p>
         <Campo etiqueta="Nombre del proyecto" valor={escrito} alCambiar={setEscrito} />
         {error && <Aviso tipo="error" texto={error} />}
-        <div className="flex gap-3 justify-end">
+        <div className="flex flex-col-reverse sm:flex-row gap-2 sm:gap-3 sm:justify-end">
           <Boton variante="secundario" anchoCompleto={false} alHacerClic={alCerrar}>
             Cancelar
           </Boton>
-          <Boton variante="peligro" anchoCompleto={false} deshabilitado={!coincide || enviando} alHacerClic={borrar}>
-            {enviando ? 'Borrando...' : 'Borrar para siempre'}
+          <Boton variante="peligro" anchoCompleto={false} deshabilitado={!coincide} cargando={enviando} alHacerClic={borrar}>
+            Borrar para siempre
           </Boton>
         </div>
       </div>

@@ -5,7 +5,7 @@ import Icono from './Icono'
 type Props = {
   children: ReactNode
   tipo?: 'button' | 'submit'
-  variante?: 'primario' | 'secundario' | 'fantasma' | 'peligro'
+  variante?: 'primario' | 'secundario' | 'fantasma' | 'peligro' | 'cuidado'
   tamano?: 'chico' | 'normal'
   anchoCompleto?: boolean
   deshabilitado?: boolean
@@ -25,6 +25,8 @@ const estilos = {
   fantasma: 'text-pendiente enabled:hover:text-texto enabled:hover:bg-elevada/70 enabled:active:scale-[0.98]',
   peligro:
     'bg-peligro text-fondo font-semibold shadow-nivel-1 enabled:hover:-translate-y-px enabled:hover:brightness-110 enabled:hover:shadow-brillo-peligro enabled:active:translate-y-0 enabled:active:scale-[0.98] enabled:active:brightness-95',
+  cuidado:
+    'border border-peligro/35 bg-peligro/5 text-peligro enabled:hover:bg-peligro/12 enabled:hover:border-peligro/60 enabled:active:scale-[0.98]',
 }
 
 const tamanos = {

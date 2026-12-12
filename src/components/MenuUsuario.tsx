@@ -6,6 +6,7 @@ import { useUsuario } from '../features/auth/UsuarioContext'
 import { guardarAceptaRamazos } from '../features/auth/usuarios'
 import MiPerfil from '../features/auth/MiPerfil'
 import { mensajeError } from '../lib/mensajeError'
+import { useToast } from '../lib/toasts'
 import Avatar from './Avatar'
 import Icono from './Icono'
 import Modal from './Modal'
@@ -29,6 +30,7 @@ function Opcion({ icono, children, alHacerClic, peligro = false }: { icono: Luci
 export default function MenuUsuario() {
   const { sesion } = useAuth()
   const { usuario, recargar } = useUsuario()
+  const avisar = useToast()
   const caja = useRef<HTMLDivElement>(null)
   const [abierto, setAbierto] = useState(false)
   const [verPerfil, setVerPerfil] = useState(false)
@@ -62,6 +64,7 @@ export default function MenuUsuario() {
     try {
       await guardarAceptaRamazos(usuario.id, !usuario.acepta_ramazos)
       await recargar()
+      avisar(usuario.acepta_ramazos ? 'Modo tranquilo activado' : 'Vuelves a recibir ramazos', 'info')
     } catch (e) {
       setErrorModo(mensajeError(e))
     } finally {

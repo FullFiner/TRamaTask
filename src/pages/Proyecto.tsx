@@ -1,4 +1,5 @@
-import { useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { FolderOpen, FolderX, ListTree, SquareCheckBig, UserRound, Users, type LucideIcon } from 'lucide-react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../features/auth/AuthContext'
 import ListaMiembros from '../features/proyectos/ListaMiembros'
@@ -11,6 +12,7 @@ import { armarArbol, cerradasHaciaArriba, limiteFecha, porcentajeProyecto, texto
 import { candidatosNuevaTarea, type Yo } from '../features/tareas/permisos'
 import { asignarColores, ColoresContext, FijarColoresContext } from '../lib/colores'
 import { useEnVivo } from '../lib/enVivo'
+import { useToast } from '../lib/toasts'
 import FormularioTarea, { type ValoresTarea } from '../features/tareas/FormularioTarea'
 import PanelTarea from '../features/tareas/PanelTarea'
 import Mapa from '../features/mapa/Mapa'
@@ -18,6 +20,7 @@ import BarraProyecto from '../features/mapa/BarraProyecto'
 import { usePlegados } from '../features/mapa/usePlegados'
 import PanelLateral from '../components/PanelLateral'
 import Cargando from '../components/Cargando'
+import Icono from '../components/Icono'
 import type {
   MiembroConUsuario,
   Proyecto as TipoProyecto,
@@ -58,6 +61,7 @@ function VistaProyecto({ id }: { id: string }) {
   const { sesion } = useAuth()
   const miId = sesion?.user.id ?? ''
   const ubicacion = useLocation()
+  const avisar = useToast()
   const [parametros] = useSearchParams()
   const tareaPedida = parametros.get('tarea')
   const [datos, setDatos] = useState<Datos | null>(null)
@@ -138,16 +142,22 @@ function VistaProyecto({ id }: { id: string }) {
     [datos],
   )
 
-  if (datos === null) return <Cargando />
+  if (datos === null) return <Cargando bajoEncabezado />
 
   const { proyecto, miembros, codigo } = datos
 
   if (proyecto === null) {
     return (
-      <main className="max-w-md mx-auto px-4 py-20 text-center flex flex-col items-center gap-4">
+      <main className="max-w-md mx-auto px-4 py-20 text-center flex flex-col items-center gap-4 animate-aparecer">
+        <span className="w-14 h-14 rounded-full bg-elevada border border-borde flex items-center justify-center text-pendiente">
+          <Icono icono={FolderX} tamano="grande" />
+        </span>
         <h1 className="text-2xl font-semibold">Proyecto no encontrado</h1>
         <p className="text-pendiente text-sm">No existe o no eres miembro de este proyecto.</p>
-        <Link to="/perfil" className="text-acento hover:underline">
+        <Link
+          to="/perfil"
+          className="text-sm font-medium text-acento hover:underline rounded outline-none focus-visible:ring-2 focus-visible:ring-acento"
+        >
           Volver a mis proyectos
         </Link>
       </main>
@@ -181,6 +191,82 @@ function VistaProyecto({ id }: { id: string }) {
     await recargar()
     setCreandoEn(null)
     setPanel({ tipo: 'tarea', id: idNueva })
+    avisar(creandoEn?.padre ? 'Subtarea creada' : 'Tarea creada')
+  }
+
+  let vista: { titulo: string; icono: LucideIcon; clave: string; contenido: ReactNode } | null = null
+  if (panel?.tipo === 'proyecto') {
+    vista = {
+      titulo: 'Proyecto',
+      icono: FolderOpen,
+      clave: 'proyecto',
+      contenido: <PanelProyecto proyecto={proyecto} arbol={arbol} miRol={miRol} miId={miId} alCambiar={recargar} />,
+    }
+  } else if (panel?.tipo === 'miembros') {
+    vista = {
+      titulo: 'Miembros',
+      icono: Users,
+      clave: 'miembros',
+      contenido: (
+        <div className="flex flex-col gap-6">
+          {yo.esLider && (
+            <PanelInvitacion
+              idProyecto={proyecto.id}
+              codigo={codigo}
+              alCambiar={(nuevo) => setDatos({ ...datos, codigo: nuevo })}
+            />
+          )}
+          <ListaMiembros
+            idProyecto={proyecto.id}
+            miembros={miembros}
+            miId={miId}
+            soyLider={yo.esLider}
+            alCambiar={recargar}
+            alAbrirUsuario={abrirUsuario}
+          />
+        </div>
+      ),
+    }
+  } else if (usuarioAbierto) {
+    vista = {
+      titulo: 'Miembro',
+      icono: UserRound,
+      clave: `usuario-${usuarioAbierto.id}`,
+      contenido: (
+        <PanelUsuario
+          key={usuarioAbierto.id}
+          usuario={usuarioAbierto}
+          rol={miembros.find((m) => m.usuario.id === usuarioAbierto.id)?.rol ?? null}
+          arbol={arbol}
+          esYo={usuarioAbierto.id === miId}
+          idProyecto={proyecto.id}
+          tareaOrigen={tareaOrigen ?? null}
+          alAbrirTarea={abrirTarea}
+        />
+      ),
+    }
+  } else if (tareaAbierta) {
+    vista = {
+      titulo: tareaAbierta.nivel === 0 ? 'Tarea' : 'Subtarea',
+      icono: tareaAbierta.nivel === 0 ? SquareCheckBig : ListTree,
+      clave: `tarea-${tareaAbierta.id}`,
+      contenido: (
+        <PanelTarea
+          key={tareaAbierta.id}
+          tarea={tareaAbierta}
+          arbol={arbol}
+          proyecto={proyecto}
+          usuarios={usuarios}
+          roles={roles}
+          yo={yo}
+          alCambiar={recargar}
+          alAbrirTarea={abrirTarea}
+          alCrearSubtarea={pedirNuevaTarea}
+          alAbrirUsuario={(idU) => setPanel({ tipo: 'usuario', id: idU, desdeTarea: tareaAbierta.id })}
+          alBorrada={() => setPanel(null)}
+        />
+      ),
+    }
   }
 
   const seleccionada = panel?.tipo === 'tarea' ? panel.id : panel?.tipo === 'proyecto' ? 'proyecto' : null
@@ -227,65 +313,9 @@ function VistaProyecto({ id }: { id: string }) {
             )}
           </div>
 
-          {panel?.tipo === 'proyecto' && (
-            <PanelLateral titulo="Proyecto" alCerrar={() => setPanel(null)}>
-              <PanelProyecto proyecto={proyecto} arbol={arbol} miRol={miRol} miId={miId} alCambiar={recargar} />
-            </PanelLateral>
-          )}
-
-          {panel?.tipo === 'miembros' && (
-            <PanelLateral titulo="Miembros" alCerrar={() => setPanel(null)}>
-              <div className="flex flex-col gap-6">
-                {yo.esLider && (
-                  <PanelInvitacion
-                    idProyecto={proyecto.id}
-                    codigo={codigo}
-                    alCambiar={(nuevo) => setDatos({ ...datos, codigo: nuevo })}
-                  />
-                )}
-                <ListaMiembros
-                  idProyecto={proyecto.id}
-                  miembros={miembros}
-                  miId={miId}
-                  soyLider={yo.esLider}
-                  alCambiar={recargar}
-                  alAbrirUsuario={abrirUsuario}
-                />
-              </div>
-            </PanelLateral>
-          )}
-
-          {usuarioAbierto && (
-            <PanelLateral titulo="Miembro" alCerrar={() => setPanel(null)}>
-              <PanelUsuario
-                key={usuarioAbierto.id}
-                usuario={usuarioAbierto}
-                rol={miembros.find((m) => m.usuario.id === usuarioAbierto.id)?.rol ?? null}
-                arbol={arbol}
-                esYo={usuarioAbierto.id === miId}
-                idProyecto={proyecto.id}
-                tareaOrigen={tareaOrigen ?? null}
-                alAbrirTarea={abrirTarea}
-              />
-            </PanelLateral>
-          )}
-
-          {tareaAbierta && (
-            <PanelLateral titulo={tareaAbierta.nivel === 0 ? 'Tarea' : 'Subtarea'} alCerrar={() => setPanel(null)}>
-              <PanelTarea
-                key={tareaAbierta.id}
-                tarea={tareaAbierta}
-                arbol={arbol}
-                proyecto={proyecto}
-                usuarios={usuarios}
-                roles={roles}
-                yo={yo}
-                alCambiar={recargar}
-                alAbrirTarea={abrirTarea}
-                alCrearSubtarea={pedirNuevaTarea}
-                alAbrirUsuario={(idU) => setPanel({ tipo: 'usuario', id: idU, desdeTarea: tareaAbierta.id })}
-                alBorrada={() => setPanel(null)}
-              />
+          {vista && (
+            <PanelLateral titulo={vista.titulo} icono={vista.icono} clave={vista.clave} alCerrar={() => setPanel(null)}>
+              {vista.contenido}
             </PanelLateral>
           )}
         </div>

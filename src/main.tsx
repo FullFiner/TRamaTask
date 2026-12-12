@@ -6,12 +6,15 @@ import '@fontsource-variable/bricolage-grotesque'
 import './index.css'
 import App from './App.tsx'
 import AuthProvider from './features/auth/AuthProvider'
+import ProveedorToasts from './components/Toasts'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
       <AuthProvider>
-        <App />
+        <ProveedorToasts>
+          <App />
+        </ProveedorToasts>
       </AuthProvider>
     </BrowserRouter>
   </StrictMode>,
