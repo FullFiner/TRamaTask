@@ -105,7 +105,7 @@ export default function ListaMiembros({ idProyecto, miembros, miId, soyLider, al
         alConfirmar={ejecutar}
       >
         {accion?.tipo === 'sacar'
-          ? 'Dejará de ver el proyecto y se quitará de sus tareas. Las tareas no se borran.'
+          ? 'Dejará de ver el proyecto y se quitará de sus tareas. Las tareas no se borran. El link de invitación cambiará para que no pueda volver con el anterior.'
           : accion?.miembro.rol === 'lider'
             ? 'Pasará a ser agente: solo podrá editar las tareas donde sea encargado.'
             : 'Podrá ver y editar todo el proyecto, invitar y sacar miembros.'}

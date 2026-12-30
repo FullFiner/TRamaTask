@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import { useColorDe } from '../lib/colores'
-import Tooltip from './Tooltip'
+import { fotoSegura } from '../lib/foto'
+import Tooltip, { type LadoTooltip } from './Tooltip'
 import type { UsuarioResumen } from '../types/db'
 
 export type UsuarioAvatar = Pick<UsuarioResumen, 'id' | 'nombre_visible'> & { foto_url?: string | null }
@@ -9,6 +11,7 @@ type Props = {
   nombre?: string
   tamano?: 'chico' | 'mediano' | 'normal' | 'grande'
   conTooltip?: boolean
+  lado?: LadoTooltip
 }
 
 const tamanos = {
@@ -18,17 +21,20 @@ const tamanos = {
   grande: { clases: 'w-18 h-18 text-3xl', anillo: 4 },
 }
 
-export default function Avatar({ usuario, nombre, tamano = 'normal', conTooltip = false }: Props) {
+export default function Avatar({ usuario, nombre, tamano = 'normal', conTooltip = false, lado }: Props) {
   const color = useColorDe(usuario?.id)
   const texto = usuario?.nombre_visible ?? nombre ?? '?'
-  const inicial = texto.trim().charAt(0).toUpperCase() || '?'
+  const inicial = Array.from(texto.trim())[0]?.toUpperCase() ?? '?'
+  const [fotoRota, setFotoRota] = useState<string | null>(null)
+  const foto = fotoSegura(usuario?.foto_url)
   const medida = tamanos[tamano]
   const clases = `${medida.clases} shrink-0 rounded-full`
 
-  const imagen = usuario?.foto_url ? (
+  const imagen = foto && foto !== fotoRota ? (
     <img
-      src={usuario.foto_url}
+      src={foto}
       alt={texto}
+      onError={() => setFotoRota(foto)}
       title={conTooltip ? undefined : texto}
       className={`${clases} object-cover`}
       style={{ background: color, border: `${medida.anillo}px solid ${color}`, boxShadow: '0 0 0 1.5px var(--color-corteza)' }}
@@ -45,5 +51,5 @@ export default function Avatar({ usuario, nombre, tamano = 'normal', conTooltip 
     </span>
   )
 
-  return conTooltip ? <Tooltip texto={texto}>{imagen}</Tooltip> : imagen
+  return conTooltip ? <Tooltip texto={texto} lado={lado}>{imagen}</Tooltip> : imagen
 }

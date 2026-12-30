@@ -18,7 +18,10 @@ import FormularioTarea, { type ValoresTarea } from '../features/tareas/Formulari
 import PanelTarea from '../features/tareas/PanelTarea'
 import Mapa from '../features/mapa/Mapa'
 import BarraProyecto from '../features/mapa/BarraProyecto'
+import SelectorVista from '../features/mapa/SelectorVista'
+import ListaTareas from '../features/tareas/ListaTareas'
 import { usePlegados } from '../features/mapa/usePlegados'
+import { useVista } from '../features/mapa/useVista'
 import PanelLateral, { type TonoPanel } from '../components/PanelLateral'
 import Cargando from '../components/Cargando'
 import type {
@@ -77,6 +80,7 @@ function VistaProyecto({ id }: { id: string }) {
   const [visita, setVisita] = useState(ubicacion.key)
   const [creandoEn, setCreandoEn] = useState<{ padre: string | null } | null>(null)
   const { plegados, alternar, plegarTodos, desplegarTodos } = usePlegados(id)
+  const [modo, setModo] = useVista()
 
   if (visita !== ubicacion.key) {
     setVisita(ubicacion.key)
@@ -276,21 +280,37 @@ function VistaProyecto({ id }: { id: string }) {
     <ColoresContext.Provider value={colores}>
       <div className="flex flex-col h-dvh">
         <div className="relative flex-1 overflow-hidden">
-          <Mapa
-            proyecto={proyecto}
-            arbol={arbol}
-            usuarios={usuarios}
-            yo={yo}
-            plegados={plegados}
-            seleccionada={seleccionada}
-            panelAbierto={panel !== null}
-            alPlegar={alternar}
-            alPlegarTodo={plegarTodo}
-            alDesplegarTodo={desplegarTodos}
-            alAbrirTarea={abrirTarea}
-            alAbrirProyecto={abrirProyecto}
-            alCrearTarea={pedirNuevaTarea}
-          />
+          {modo === 'mapa' ? (
+            <Mapa
+              proyecto={proyecto}
+              arbol={arbol}
+              usuarios={usuarios}
+              yo={yo}
+              plegados={plegados}
+              seleccionada={seleccionada}
+              panelAbierto={panel !== null}
+              alPlegar={alternar}
+              alPlegarTodo={plegarTodo}
+              alDesplegarTodo={desplegarTodos}
+              alAbrirTarea={abrirTarea}
+              alAbrirProyecto={abrirProyecto}
+              alCrearTarea={pedirNuevaTarea}
+            />
+          ) : (
+            <ListaTareas
+              arbol={arbol}
+              usuarios={usuarios}
+              esLider={yo.esLider}
+              plegados={plegados}
+              seleccionada={seleccionada}
+              panelAbierto={panel !== null}
+              alPlegar={alternar}
+              alPlegarTodo={plegarTodo}
+              alDesplegarTodo={desplegarTodos}
+              alAbrirTarea={abrirTarea}
+              alCrearTarea={pedirNuevaTarea}
+            />
+          )}
 
           {ranura &&
             createPortal(
@@ -299,13 +319,19 @@ function VistaProyecto({ id }: { id: string }) {
                 porcentaje={porcentajeProyecto(arbol)}
                 miembros={miembrosOrdenados}
                 miRol={miRol}
+                vista={modo}
+                alCambiarVista={setModo}
                 alAbrirProyecto={abrirProyecto}
                 alAbrirMiembros={abrirMiembros}
               />,
               ranura,
             )}
 
-          {arbol.porId.size === 0 && (
+          <div className="sm:hidden pointer-events-none absolute z-20 inset-x-0 top-(--alto-encabezado) flex justify-center">
+            <SelectorVista vista={modo} alCambiar={setModo} />
+          </div>
+
+          {modo === 'mapa' && arbol.porId.size === 0 && (
             <p className="pointer-events-none absolute z-10 inset-x-0 bottom-[14%] px-6 text-center text-lg font-semibold animate-fundido">
               {yo.esLider
                 ? 'Este tronco todavía no tiene ramas. Agrega la primera con «+ Tarea».'

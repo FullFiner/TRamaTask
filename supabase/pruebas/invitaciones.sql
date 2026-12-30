@@ -28,7 +28,9 @@ begin
     perform set_config('request.jwt.claims', json_build_object('sub', v_lider, 'role', 'authenticated')::text, true);
 
     insert into public.proyectos (nombre) values ('Proyecto con link') returning id into v_proyecto;
+    reset role;
     insert into public.miembros (proyecto_id, usuario_id) values (v_proyecto, v_agente);
+    set local role authenticated;
 
     select codigo into v_codigo from public.invitaciones where proyecto_id = v_proyecto;
     r := r || (case when v_codigo is not null then '✅ ' else '❌ ' end || 'Al crear un proyecto se crea su link y el líder lo ve');

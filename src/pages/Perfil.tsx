@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { CalendarClock, CalendarX, Plus } from 'lucide-react'
 import { useAuth } from '../features/auth/AuthContext'
 import { useUsuario } from '../features/auth/UsuarioContext'
@@ -80,39 +80,14 @@ export default function Perfil() {
   const hayProyectos = (proyectos?.length ?? 0) > 0
 
   return (
-    <main className="overflow-x-clip max-w-6xl mx-auto px-4 sm:px-6 pt-4 sm:pt-8 pb-20 flex flex-col gap-10">
-      <header className="max-w-3xl">
+    <main className="overflow-x-clip max-w-6xl mx-auto px-4 sm:px-6 pt-4 sm:pt-8 pb-32 sm:pb-20 flex flex-col gap-6 sm:gap-10">
+      <header>
         <p className="first-letter:uppercase">{fechaHoy}</p>
-        <h1 className="text-4xl font-bold break-words">Hola, {usuario?.nombre_visible ?? ''}</h1>
+        <h1 className="text-3xl sm:text-4xl font-bold break-words">Hola, {usuario?.nombre_visible ?? ''}</h1>
         {!error && (
-          <div className="mt-4 min-h-20 sm:min-h-10">
-            {resumen && hayProyectos && (
-              <p className="text-lg leading-9 animate-fundido">
-                En {resumen.proyectos === 1 ? 'tu proyecto tienes ' : `tus ${resumen.proyectos} proyectos tienes `}
-                <Dato fondo="bg-tarjeta" simbolo={<SimboloEstado estado="pendiente" tamano={18} />}>
-                  {resumen.pendientes} {resumen.pendientes === 1 ? 'tarea pendiente' : 'tareas pendientes'}
-                </Dato>{' '}
-                y{' '}
-                <Dato fondo="bg-polen" simbolo={<SimboloEstado estado="en_revision" tamano={18} />}>
-                  {resumen.enRevision} en revisión
-                </Dato>
-                .{' '}
-                <Dato fondo="bg-tarjeta" simbolo={<Icono icono={CalendarClock} />}>
-                  {resumen.vencenSemana} {resumen.vencenSemana === 1 ? 'vence' : 'vencen'} esta semana
-                </Dato>
-                {resumen.vencidas > 0 && (
-                  <>
-                    {' '}
-                    y{' '}
-                    <Dato fondo="bg-peligro text-tarjeta" simbolo={<Icono icono={CalendarX} />}>
-                      {resumen.vencidas} ya {resumen.vencidas === 1 ? 'venció' : 'vencieron'}
-                    </Dato>
-                  </>
-                )}
-                .
-              </p>
-            )}
-            {!proyectos && <Esqueleto className="h-9 w-full max-w-xl rounded-full" />}
+          <div className="mt-3 sm:mt-4 min-h-8 sm:min-h-9">
+            {resumen && hayProyectos && <Resumen datos={resumen} />}
+            {!proyectos && <Esqueleto className="h-8 w-full max-w-xl !rounded-full" />}
           </div>
         )}
       </header>
@@ -189,12 +164,35 @@ export default function Perfil() {
   )
 }
 
-function Dato({ simbolo, fondo, children }: { simbolo: ReactNode; fondo: string; children: ReactNode }) {
+function Resumen({ datos }: { datos: ReturnType<typeof resumenPersonal> }) {
+  const { proyectos, pendientes, enRevision, vencenSemana, vencidas } = datos
+  const donde = proyectos === 1 ? 'en tu proyecto' : `en tus ${proyectos} proyectos`
+  const partes = [
+    { clave: 'pendientes', cantidad: pendientes, texto: pendientes === 1 ? 'pendiente' : 'pendientes', fondo: 'bg-tarjeta', simbolo: <SimboloEstado estado="pendiente" /> },
+    { clave: 'revision', cantidad: enRevision, texto: 'en revisión', fondo: 'bg-polen', simbolo: <SimboloEstado estado="en_revision" /> },
+    { clave: 'semana', cantidad: vencenSemana, texto: 'para esta semana', fondo: 'bg-tarjeta', simbolo: <Icono icono={CalendarClock} /> },
+    { clave: 'vencidas', cantidad: vencidas, texto: vencidas === 1 ? 'vencida' : 'vencidas', fondo: 'bg-peligro text-tarjeta', simbolo: <Icono icono={CalendarX} /> },
+  ].filter((p) => p.cantidad > 0)
+
+  if (partes.length === 0) return <p className="text-lg animate-fundido">No tienes tareas pendientes {donde}.</p>
+
   return (
-    <span className={`inline-flex items-center gap-1.5 align-middle rounded-full px-3 h-8 leading-none font-semibold whitespace-nowrap ${fondo}`}>
-      {simbolo}
-      {children}
-    </span>
+    <p className="flex flex-wrap items-center gap-1.5 sm:gap-y-2 sm:text-lg animate-fundido">
+      <span className="max-sm:sr-only">Tienes</span>
+      {partes.map((p, i) => (
+        <span key={p.clave} className="inline-flex items-center gap-1.5">
+          {i > 0 && i === partes.length - 1 && <span className="max-sm:sr-only">y</span>}
+          <Link
+            to="/mis-tareas"
+            className={`presionable inline-flex items-center gap-1.5 rounded-full px-2.5 sm:px-3 h-8 text-sm sm:text-lg leading-none font-semibold whitespace-nowrap hover:bg-corteza hover:text-tarjeta ${p.fondo}`}
+          >
+            {p.simbolo}
+            {p.cantidad} {p.texto}
+          </Link>
+        </span>
+      ))}
+      <span className="max-sm:sr-only">{donde}.</span>
+    </p>
   )
 }
 

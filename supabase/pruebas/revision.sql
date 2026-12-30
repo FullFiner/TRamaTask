@@ -29,7 +29,9 @@ begin
     perform set_config('request.jwt.claims', json_build_object('sub', v_lider, 'role', 'authenticated')::text, true);
 
     insert into public.proyectos (nombre) values ('Proyecto en revisión') returning id into v_proyecto;
+    reset role;
     insert into public.miembros (proyecto_id, usuario_id) values (v_proyecto, v_agente), (v_proyecto, v_rita), (v_proyecto, v_miron);
+    set local role authenticated;
     insert into public.tareas (proyecto_id, titulo) values (v_proyecto, 'Informe') returning id into v_tarea;
     insert into public.encargados (tarea_id, usuario_id) values (v_tarea, v_agente);
 

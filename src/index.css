@@ -145,14 +145,16 @@
 
 @layer base {
   :root {
-    --alto-encabezado: 3.75rem;
+    --alto-encabezado: calc(3.75rem + env(safe-area-inset-top, 0px));
     color-scheme: light;
     -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
 
   @media (min-width: 40rem) {
     :root {
-      --alto-encabezado: 4.5rem;
+      --alto-encabezado: calc(4.5rem + env(safe-area-inset-top, 0px));
     }
   }
 
@@ -168,6 +170,18 @@
 
   body {
     @apply bg-fondo text-texto antialiased;
+    padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+  }
+
+  a,
+  button,
+  [role='button'] {
+    touch-action: manipulation;
+  }
+
+  button {
+    user-select: none;
+    -webkit-user-select: none;
   }
 
   button:not(:disabled),

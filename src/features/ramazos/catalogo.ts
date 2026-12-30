@@ -31,6 +31,13 @@ export const RAMAZOS: Ramazo[] = [
 
 const porTipo = new Map(RAMAZOS.map((r) => [r.tipo, r]))
 
+const FEMENINOS: TipoRamazo[] = ['ramita', 'empanada']
+
+export function conArticulo(ramazo: Ramazo | undefined) {
+  if (!ramazo) return 'un ramazo'
+  return `${FEMENINOS.includes(ramazo.tipo) ? 'una' : 'un'} ${ramazo.nombre}`
+}
+
 export function buscarRamazo(tipo: string | null | undefined) {
   return tipo ? porTipo.get(tipo as TipoRamazo) : undefined
 }

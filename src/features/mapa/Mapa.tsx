@@ -36,7 +36,7 @@ const ANCHO_PANEL = 420
 const ANCHO_ESCRITORIO = 640
 const ZOOM_MINIMO_LECTURA = 0.75
 const MARGEN_ENCUADRE = { top: '96px', bottom: '64px', left: '84px', right: '48px' } as const
-const MARGEN_CELULAR = { top: '76px', bottom: '92px', left: '16px', right: '16px' } as const
+const MARGEN_CELULAR = { top: '128px', bottom: '92px', left: '16px', right: '16px' } as const
 const ZOOM_MINIMO = 0.12
 const ANILLOS = [0.5, 1.5, 2.5, 3.5].map((n) => n * DISTANCIA_COLUMNAS)
 
@@ -206,15 +206,24 @@ function Lienzo({
     return { x: minX, y: minY, width: maxX - minX, height: maxY - minY }
   }, [nodos])
 
-  const encuadrar = useCallback(
-    (duracion: number) => {
-      const caja = contenedor.current
-      if (!caja) return
-      const vista = getViewportForBounds(limites, caja.clientWidth, caja.clientHeight, ZOOM_MINIMO, 1, caja.clientWidth < ANCHO_ESCRITORIO ? MARGEN_CELULAR : MARGEN_ENCUADRE)
-      setViewport(vista, { duration: duracion })
-    },
-    [limites, setViewport],
-  )
+  const calcularEncuadre = useCallback(() => {
+    const caja = contenedor.current
+    if (!caja) return null
+    const margen = caja.clientWidth < ANCHO_ESCRITORIO ? MARGEN_CELULAR : MARGEN_ENCUADRE
+    return getViewportForBounds(limites, caja.clientWidth, caja.clientHeight, ZOOM_MINIMO, 1, margen)
+  }, [limites])
+
+  const encuadrar = useCallback(() => {
+    const vista = calcularEncuadre()
+    if (vista) setViewport(vista, { duration: 400 })
+  }, [calcularEncuadre, setViewport])
+
+  const abrirLegible = useCallback(() => {
+    const vista = calcularEncuadre()
+    if (!vista) return
+    if (vista.zoom >= ZOOM_MINIMO_LECTURA) setViewport(vista)
+    else setCenter(0, 0, { zoom: ZOOM_MINIMO_LECTURA })
+  }, [calcularEncuadre, setCenter, setViewport])
 
   useEffect(() => {
     if (!listo) return
@@ -226,7 +235,7 @@ function Lienzo({
       encuadrado.current = true
       ultimaCentrada.current = seleccionada
       if (sePuedeCentrar) setCenter(centro.x + ANCHO_PANEL / 2, centro.y, { zoom: 1 })
-      else encuadrar(0)
+      else abrirLegible()
       return
     }
 
@@ -239,7 +248,7 @@ function Lienzo({
     if (!sePuedeCentrar) return
     const zoom = Math.max(getZoom(), ZOOM_MINIMO_LECTURA)
     setCenter(centro.x + ANCHO_PANEL / 2 / zoom, centro.y, { zoom, duration: 450 })
-  }, [listo, seleccionada, centros, encuadrar, getZoom, setCenter])
+  }, [listo, seleccionada, centros, abrirLegible, getZoom, setCenter])
 
   const hayRamas = [...arbol.hijosDe.keys()].some((id) => id !== null)
 
@@ -282,9 +291,9 @@ function Lienzo({
         />
       </ReactFlow>
 
-      <div className="pointer-events-none absolute z-10 inset-x-0 bottom-4 flex justify-center sm:inset-x-auto sm:left-4 sm:inset-y-0 sm:items-center">
+      <div className="pointer-events-none absolute z-10 inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom,0px))] flex justify-center sm:inset-x-auto sm:left-4 sm:inset-y-0 sm:items-center">
         <Herramientas
-          alEncuadrar={() => encuadrar(400)}
+          alEncuadrar={encuadrar}
           alPlegarTodo={alPlegarTodo}
           alDesplegarTodo={alDesplegarTodo}
           hayRamas={hayRamas}

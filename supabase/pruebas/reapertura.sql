@@ -26,7 +26,9 @@ begin
     perform set_config('request.jwt.claims', json_build_object('sub', v_lider, 'role', 'authenticated')::text, true);
 
     insert into public.proyectos (nombre) values ('Reaperturas') returning id into v_proyecto;
+    reset role;
     insert into public.miembros (proyecto_id, usuario_id) values (v_proyecto, v_agente), (v_proyecto, v_otro);
+    set local role authenticated;
     insert into public.tareas (proyecto_id, titulo) values (v_proyecto, 'Informe') returning id into v_madre;
     insert into public.encargados (tarea_id, usuario_id) values (v_madre, v_agente);
 
@@ -66,7 +68,7 @@ begin
     perform set_config('request.jwt.claims', json_build_object('sub', v_agente, 'role', 'authenticated')::text, true);
 
     update public.tareas set estado = 'lista' where id in (v_s1a, v_s1);
-    update public.tareas set estado = 'en_revision' where id = v_madre;
+    perform public.pedir_revision(v_madre, 'lideres');
     update public.tareas set estado = 'pendiente' where id = v_s2;
     select estado into v_texto from public.tareas where id = v_madre;
     r := r || (case when v_texto = 'pendiente' then '✅ ' else '❌ ' end || 'Una madre en revisión también vuelve a pendiente');
@@ -81,7 +83,7 @@ begin
     get diagnostics v_filas = row_count;
     r := r || (case when v_filas = 1 then '✅ ' else '❌ ' end || 'Se puede marcar la madre lista aunque falte una subtarea');
 
-    update public.tareas set estado = 'en_revision' where id = v_s3;
+    perform public.pedir_revision(v_s3, 'lideres');
     select estado into v_texto from public.tareas where id = v_madre;
     r := r || (case when v_texto = 'lista' then '✅ ' else '❌ ' end || 'Mover una subtarea que no estaba lista no reabre nada');
 

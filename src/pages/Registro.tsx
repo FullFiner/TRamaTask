@@ -23,7 +23,7 @@ export default function Registro() {
   function validar() {
     if (!nombre.trim()) return 'Escribe tu nombre real.'
     if (!correo.trim()) return 'Escribe tu correo.'
-    if (clave.length < 6) return 'La contraseña debe tener al menos 6 caracteres.'
+    if (clave.length < 8) return 'La contraseña debe tener al menos 8 caracteres.'
     if (clave !== repetirClave) return 'Las contraseñas no coinciden.'
     return ''
   }
@@ -64,8 +64,8 @@ export default function Registro() {
     >
       <form onSubmit={enviar} className="flex flex-col gap-4">
         <div className="grid sm:grid-cols-2 gap-4">
-          <Campo etiqueta="Nombre real" icono={UserRound} valor={nombre} alCambiar={setNombre} autoComplete="name" />
-          <Campo etiqueta="Apodo (opcional)" icono={AtSign} valor={apodo} alCambiar={setApodo} autoComplete="nickname" />
+          <Campo etiqueta="Nombre real" icono={UserRound} valor={nombre} alCambiar={setNombre} maximo={80} autoComplete="name" />
+          <Campo etiqueta="Apodo (opcional)" icono={AtSign} valor={apodo} alCambiar={setApodo} maximo={40} autoComplete="nickname" />
         </div>
         <Campo etiqueta="Correo" tipo="email" icono={Mail} valor={correo} alCambiar={setCorreo} autoComplete="email" />
         <Campo etiqueta="Contraseña" tipo="password" icono={LockKeyhole} valor={clave} alCambiar={setClave} autoComplete="new-password" />

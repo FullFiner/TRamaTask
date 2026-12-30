@@ -66,7 +66,7 @@ export default function Modal({ titulo, abierto, alCerrar, icono, children }: Pr
   if (!abierto) return null
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 sm:p-4">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:p-4">
       <div className="absolute inset-0 bg-corteza/55 animate-fundido" onClick={alCerrar} />
       <div
         ref={caja}

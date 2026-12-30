@@ -4,6 +4,7 @@ import Avatar from '../../components/Avatar'
 import Icono from '../../components/Icono'
 import SimboloEstado from '../../components/SimboloEstado'
 import ImagenRamazo from '../ramazos/ImagenRamazo'
+import { conArticulo } from '../ramazos/catalogo'
 import LanzarRamazo from '../ramazos/LanzarRamazo'
 import RamazoVolando from '../ramazos/RamazoVolando'
 import { centroDe, type Punto } from '../ramazos/vuelo'
@@ -27,8 +28,8 @@ type Props = {
 type Vuelo = { tipo: string; desde: Punto; hasta: Punto }
 
 const ASOMADOS = [
-  { tipo: 'tomatazo', clases: 'right-14 -bottom-6 -rotate-12 group-hover:-translate-y-4' },
-  { tipo: 'ramita', clases: 'right-2 -bottom-4 rotate-12 group-hover:-translate-y-3 delay-50' },
+  { tipo: 'tomatazo', clases: 'right-17 -rotate-10 group-hover:-rotate-18' },
+  { tipo: 'ramita', clases: 'right-4 rotate-8 group-hover:rotate-16' },
 ]
 
 export default function PanelUsuario({ usuario, rol, arbol, esYo, idProyecto, tareaOrigen, alAbrirTarea }: Props) {
@@ -63,16 +64,16 @@ export default function PanelUsuario({ usuario, rol, arbol, esYo, idProyecto, ta
           <button
             type="button"
             onClick={() => setLanzando(true)}
-            className="group presionable relative w-full h-20 rounded-hoja-der bg-polen text-left pl-6 pr-28 overflow-hidden"
+            className="group presionable relative w-full min-h-20 rounded-hoja-der bg-polen text-left pl-6 pr-33 py-3"
           >
             <span className="font-titulo text-xl font-bold">Lánzale un ramazo</span>
             {ASOMADOS.map((a) => (
               <span
                 key={a.tipo}
                 aria-hidden="true"
-                className={`absolute transition-transform duration-300 ease-rebote ${a.clases}`}
+                className={`absolute inset-y-0 my-auto h-12 transition-transform duration-300 ease-rebote ${a.clases}`}
               >
-                <ImagenRamazo tipo={a.tipo} decorativa />
+                <ImagenRamazo tipo={a.tipo} tamano="chico" decorativa />
               </span>
             ))}
           </button>
@@ -148,7 +149,7 @@ export default function PanelUsuario({ usuario, rol, arbol, esYo, idProyecto, ta
         alLanzar={(r, desde) => {
           const hasta = centroDe(foto.current)
           if (hasta) setVuelo({ tipo: r.tipo, desde: desde ?? { x: window.innerWidth / 2, y: window.innerHeight / 2 }, hasta })
-          avisar(`Le lanzaste un ${r.nombre} a ${usuario.nombre_visible}`)
+          avisar(`Le lanzaste ${conArticulo(r)} a ${usuario.nombre_visible}`)
         }}
       />
 

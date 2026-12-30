@@ -4,8 +4,10 @@ import { useAuth } from './AuthContext'
 import UsuarioProvider from './UsuarioProvider'
 import Cargando from '../../components/Cargando'
 import Encabezado from '../../components/Encabezado'
+import Navegacion from '../../components/Navegacion'
 import { ColoresContext, FijarColoresContext } from '../../lib/colores'
 import { RanuraContext } from '../../lib/ranura'
+import { esSeccion } from '../../lib/secciones'
 
 export default function RutaPrivada() {
   const { sesion, cargando } = useAuth()
@@ -34,6 +36,7 @@ export default function RutaPrivada() {
             <Outlet />
           </Suspense>
         </RanuraContext.Provider>
+        {esSeccion(location.pathname) && <Navegacion lugar="pie" />}
       </FijarColoresContext.Provider>
     </UsuarioProvider>
   )

@@ -1,4 +1,5 @@
 import { menorFecha } from '../../lib/fechas'
+import { porcentaje } from '../../lib/porcentaje'
 import type { Proyecto, TareaConEncargados } from '../../types/db'
 
 export type Arbol = {
@@ -42,7 +43,7 @@ function contarFinales(arbol: Arbol, tarea: TareaConEncargados): [number, number
 
 export function porcentajeTarea(arbol: Arbol, tarea: TareaConEncargados) {
   const [listas, total] = contarFinales(arbol, tarea)
-  return Math.round((listas / total) * 100)
+  return porcentaje(listas, total)
 }
 
 export function porcentajeProyecto(arbol: Arbol) {
@@ -54,7 +55,7 @@ export function porcentajeProyecto(arbol: Arbol) {
     listas += l
     total += t
   }
-  return total === 0 ? 0 : Math.round((listas / total) * 100)
+  return porcentaje(listas, total)
 }
 
 export function cerradasHaciaArriba(arbol: Arbol, desde: TareaConEncargados | null) {

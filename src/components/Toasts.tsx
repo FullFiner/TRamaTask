@@ -41,7 +41,7 @@ export default function ProveedorToasts({ children }: { children: ReactNode }) {
       {createPortal(
         <div
           aria-live="polite"
-          className="pointer-events-none fixed z-[60] bottom-20 sm:bottom-5 inset-x-4 flex flex-col items-center gap-2"
+          className="pointer-events-none fixed z-[60] bottom-[calc(5.5rem+env(safe-area-inset-bottom,0px))] sm:bottom-5 inset-x-4 flex flex-col items-center gap-2"
         >
           {toasts.map((t) => (
             <div

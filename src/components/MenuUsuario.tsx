@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { ChevronDown, LogOut, Moon, UserRound, type LucideIcon } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../features/auth/AuthContext'
@@ -6,6 +7,7 @@ import { useUsuario } from '../features/auth/UsuarioContext'
 import { guardarAceptaRamazos } from '../features/auth/usuarios'
 import MiPerfil from '../features/auth/MiPerfil'
 import { mensajeError } from '../lib/mensajeError'
+import { SECCIONES } from '../lib/secciones'
 import { useToast } from '../lib/toasts'
 import Avatar from './Avatar'
 import Icono from './Icono'
@@ -32,6 +34,7 @@ export default function MenuUsuario({ compacto = false }: { compacto?: boolean }
   const { sesion } = useAuth()
   const { usuario, recargar } = useUsuario()
   const avisar = useToast()
+  const navigate = useNavigate()
   const caja = useRef<HTMLDivElement>(null)
   const [abierto, setAbierto] = useState(false)
   const [verPerfil, setVerPerfil] = useState(false)
@@ -81,15 +84,15 @@ export default function MenuUsuario({ compacto = false }: { compacto?: boolean }
         aria-haspopup="menu"
         aria-expanded={abierto}
         aria-label="Menú de tu cuenta"
-        className={`presionable flex items-center gap-2 h-10 pl-1 pr-1 rounded-full ${compacto ? '' : 'sm:pr-3'} ${abierto ? 'bg-tarjeta' : 'hover:bg-tarjeta'}`}
+        className={`presionable flex items-center gap-2 h-10 pl-1 pr-1 rounded-full ${compacto ? '' : 'min-[860px]:pr-3'} ${abierto ? 'bg-tarjeta' : 'hover:bg-tarjeta'}`}
       >
         <Avatar usuario={usuario} tamano="mediano" />
         {!compacto && (
           <>
-            <span className="font-semibold hidden sm:inline max-w-36 truncate">{usuario.nombre_visible}</span>
+            <span className="font-semibold hidden min-[860px]:inline max-w-28 lg:max-w-36 truncate">{usuario.nombre_visible}</span>
             <Icono
               icono={ChevronDown}
-              className={`max-sm:hidden transition-transform duration-200 ease-suave ${abierto ? 'rotate-180' : ''}`}
+              className={`max-[860px]:hidden transition-transform duration-200 ease-suave ${abierto ? 'rotate-180' : ''}`}
             />
           </>
         )}
@@ -107,6 +110,23 @@ export default function MenuUsuario({ compacto = false }: { compacto?: boolean }
               <p className="text-xs text-pendiente truncate">{sesion?.user.email}</p>
             </div>
           </div>
+
+          {compacto && (
+            <div className="border-y border-borde py-1.5 mb-1.5">
+              {SECCIONES.map((s) => (
+                <Opcion
+                  key={s.ruta}
+                  icono={s.icono}
+                  alHacerClic={() => {
+                    setAbierto(false)
+                    navigate(s.ruta)
+                  }}
+                >
+                  {s.nombre}
+                </Opcion>
+              ))}
+            </div>
+          )}
 
           <Opcion
             icono={UserRound}

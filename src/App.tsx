@@ -7,6 +7,8 @@ const Login = lazy(() => import('./pages/Login'))
 const Registro = lazy(() => import('./pages/Registro'))
 const Perfil = lazy(() => import('./pages/Perfil'))
 const Proyecto = lazy(() => import('./pages/Proyecto'))
+const MisTareas = lazy(() => import('./pages/MisTareas'))
+const MisRamazos = lazy(() => import('./pages/MisRamazos'))
 const Unirse = lazy(() => import('./pages/Unirse'))
 
 export default function App() {
@@ -20,6 +22,8 @@ export default function App() {
       <Route element={<RutaPrivada />}>
         <Route path="/perfil" element={<Perfil />} />
         <Route path="/proyecto/:id" element={<Proyecto />} />
+        <Route path="/mis-tareas" element={<MisTareas />} />
+        <Route path="/mis-ramazos" element={<MisRamazos />} />
         <Route path="/unirse/:codigo" element={<Unirse />} />
       </Route>
       <Route path="*" element={<Navigate to="/perfil" replace />} />

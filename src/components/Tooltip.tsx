@@ -22,7 +22,7 @@ export default function Tooltip({ texto, lado = 'arriba', children }: Props) {
       {children}
       <span
         role="tooltip"
-        className={`pointer-events-none [@media(hover:none)]:hidden absolute ${posiciones[lado]} z-50 whitespace-nowrap rounded-md bg-corteza px-2.5 py-1 text-xs font-medium text-tarjeta opacity-0 scale-[0.97] transition-[opacity,scale] duration-125 ease-suave [@media(hover:hover)]:group-hover/tooltip:opacity-100 [@media(hover:hover)]:group-hover/tooltip:scale-100 group-hover/tooltip:delay-300 group-has-focus-visible/tooltip:opacity-100 group-has-focus-visible/tooltip:scale-100`}
+        className={`pointer-events-none [@media(hover:none)]:hidden absolute ${posiciones[lado]} z-50 w-max max-w-64 wrap-anywhere rounded-md bg-corteza px-2.5 py-1 text-xs font-medium text-tarjeta opacity-0 scale-[0.97] transition-[opacity,scale] duration-125 ease-suave [@media(hover:hover)]:group-hover/tooltip:opacity-100 [@media(hover:hover)]:group-hover/tooltip:scale-100 group-hover/tooltip:delay-300 group-has-focus-visible/tooltip:opacity-100 group-has-focus-visible/tooltip:scale-100`}
       >
         {texto}
       </span>
