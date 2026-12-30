@@ -5,10 +5,10 @@ import { sinMovimiento } from '../ramazos/vuelo'
 
 type Pista = { desde: XYPosition; hasta: XYPosition; inicio: number; duracion: number; retraso: number }
 
-const DURACION_MOVER = 420
-const DURACION_SALIR = 320
-const RETRASO_POR_NIVEL = 110
-const RETRASO_POR_HERMANO = 14
+const DURACION_MOVER = 460
+const DURACION_SALIR = 260
+const RETRASO_POR_NIVEL = 150
+const RETRASO_POR_HERMANO = 24
 
 function tamano(nodo: Node) {
   return nodo.type === 'proyecto' ? { ancho: ANCHO_PROYECTO, alto: ALTO_PROYECTO } : { ancho: ANCHO_TAREA, alto: ALTO_TAREA }
@@ -25,7 +25,7 @@ function esquinaDesde(nodo: Node, punto: XYPosition) {
 }
 
 function suavizar(t: number) {
-  return 1 - Math.pow(1 - t, 3)
+  return 1 - Math.pow(1 - t, 4)
 }
 
 export function useMovimiento<N extends Node>(objetivo: N[], padres: Map<string, string | null>) {

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Bell, BellRing, CheckCheck } from 'lucide-react'
+import { Bell } from 'lucide-react'
 import Avatar from '../../components/Avatar'
 import Icono from '../../components/Icono'
 import IconoAviso from './IconoAviso'
@@ -69,7 +69,7 @@ export default function Campana() {
         if (nuevo) {
           const hasta = centroDe(boton.current)
           const tipo = nuevo.ramazo?.tipo ?? 'ramita'
-          if (hasta) setLlegada({ aviso: nuevo, tipo, desde: { x: 40, y: window.innerHeight * 0.7 }, hasta })
+          if (hasta) setLlegada({ aviso: nuevo, tipo, desde: { x: 60, y: window.innerHeight * 0.75 }, hasta })
           else setSaludo(nuevo)
         }
       })
@@ -161,7 +161,7 @@ export default function Campana() {
         title="Avisos"
         aria-label={sinLeer > 0 ? `Avisos, ${sinLeer} sin leer` : 'Avisos'}
         aria-expanded={abierta}
-        className={`relative w-9 h-9 flex items-center justify-center rounded-control hover:text-texto hover:bg-elevada transition cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-acento ${abierta ? 'bg-elevada text-texto' : 'text-pendiente'}`}
+        className={`presionable relative w-10 h-10 flex items-center justify-center rounded-full ${abierta ? 'bg-corteza text-tarjeta' : 'hover:bg-corteza hover:text-tarjeta'}`}
       >
         <span ref={campana} className="inline-flex origin-top">
           <Icono icono={Bell} tamano="grande" />
@@ -169,7 +169,7 @@ export default function Campana() {
         {sinLeer > 0 && (
           <span
             ref={contador}
-            className="absolute -top-1 -right-1 min-w-[1.15rem] h-[1.15rem] px-1 rounded-full bg-linear-to-br from-acento to-violeta text-fondo text-[0.65rem] font-bold flex items-center justify-center shadow-[0_0_0_2px_var(--color-fondo)]"
+            className="absolute -top-0.5 -right-0.5 min-w-5 h-5 px-1 rounded-full bg-acento text-tarjeta text-xs leading-none font-bold tabular-nums flex items-center justify-center"
           >
             {sinLeer > 9 ? '9+' : sinLeer}
           </span>
@@ -177,58 +177,53 @@ export default function Campana() {
       </button>
 
       {abierta && (
-        <div className="absolute right-0 top-full mt-2 w-[22rem] max-w-[calc(100vw-2rem)] vidrio border border-borde rounded-tarjeta shadow-nivel-3 overflow-hidden origin-top-right animate-entrar">
-          <div className="flex items-center justify-between gap-3 px-4 h-12 border-b border-borde">
-            <span className="flex items-center gap-2">
-              <span className="font-titulo text-base font-semibold">Avisos</span>
+        <div className="fixed sm:absolute inset-x-3 sm:inset-x-auto sm:right-0 top-(--alto-encabezado) sm:top-full sm:mt-3 sm:w-[25rem] bg-tarjeta rounded-panel shadow-panel overflow-hidden origin-top-right animate-entrar">
+          <div className="flex items-center justify-between gap-3 px-5 h-15">
+            <span className="flex items-baseline gap-2.5">
+              <span className="font-titulo text-xl font-bold">Avisos</span>
               {sinLeer > 0 && (
-                <span className="text-[11px] font-semibold text-acento bg-acento/15 rounded-full px-2 py-0.5">
+                <span className="text-sm font-semibold text-acento">
                   {sinLeer} {sinLeer === 1 ? 'nuevo' : 'nuevos'}
                 </span>
               )}
             </span>
             {sinLeer > 0 && (
-              <button
-                type="button"
-                onClick={leerTodos}
-                className="flex items-center gap-1.5 text-xs font-medium text-acento rounded-control px-2 py-1 hover:bg-acento/10 transition cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-acento"
-              >
-                <Icono icono={CheckCheck} tamano="chico" />
+              <button type="button" onClick={leerTodos} className="enlace text-sm">
                 Marcar todo como leído
               </button>
             )}
           </div>
-          <div className="max-h-[70vh] overflow-y-auto">
+          <div className="max-h-[70vh] overflow-y-auto overscroll-contain pb-2">
             {avisos === null && (
               <ul aria-label="Cargando avisos">
                 {[0, 1, 2].map((i) => (
-                  <li key={i} className="flex gap-3 px-4 py-3 animate-pulse">
-                    <span className="w-9 h-9 rounded-full bg-elevada shrink-0" />
+                  <li key={i} className="flex gap-3 px-5 py-3">
+                    <span className="w-9 h-9 rounded-full esqueleto shrink-0" />
                     <span className="flex-1 flex flex-col gap-2 pt-1">
-                      <span className="h-3 w-4/5 rounded bg-elevada" />
-                      <span className="h-2.5 w-1/3 rounded bg-elevada" />
+                      <span className="h-3 w-4/5 rounded esqueleto" />
+                      <span className="h-2.5 w-1/3 rounded esqueleto" />
                     </span>
                   </li>
                 ))}
               </ul>
             )}
             {avisos?.length === 0 && (
-              <div className="px-6 py-10 flex flex-col items-center text-center gap-2">
-                <span className="w-14 h-14 mb-1 rounded-full bg-acento/10 border border-acento/25 text-acento flex items-center justify-center shadow-brillo">
-                  <Icono icono={BellRing} tamano="enorme" />
-                </span>
-                <p className="font-titulo text-base font-semibold">Estás al día</p>
-                <p className="text-xs text-pendiente max-w-60">
-                  Aquí verás cuando te asignen algo, te pidan tu opinión o te lancen un ramazo.
-                </p>
+              <div className="flex items-center gap-4 px-5 pb-5">
+                <ImagenRamazo tipo="ramita" tamano="grande" decorativa />
+                <div>
+                  <p className="text-lg font-bold">Estás al día</p>
+                  <p className="text-sm">
+                    Aquí verás cuando te asignen algo, te pidan tu opinión o te lancen un ramazo.
+                  </p>
+                </div>
               </div>
             )}
             {grupos.map((g) => (
               <section key={g.titulo}>
-                <h3 className="sticky top-0 z-10 px-4 pt-3 pb-1.5 text-[11px] font-sans font-semibold uppercase tracking-wider text-pendiente bg-tarjeta/95 backdrop-blur">
+                <h3 className="sticky top-0 z-10 px-5 py-1.5 text-sm font-bold text-pendiente bg-tarjeta">
                   {g.titulo}
                 </h3>
-                <ul className="divide-y divide-borde/50">
+                <ul className="px-2">
                   {g.lista.map((a) => {
                     const { texto, detalle } = textoAviso(a)
                     return (
@@ -236,7 +231,7 @@ export default function Campana() {
                         <button
                           type="button"
                           onClick={() => abrirAviso(a)}
-                          className={`w-full flex gap-3 px-4 py-3 text-left transition hover:bg-elevada/60 cursor-pointer outline-none focus-visible:bg-elevada/60 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-acento/60 ${a.leida ? '' : 'bg-acento/[0.05]'}`}
+                          className={`w-full flex gap-3.5 px-3 py-3 text-left rounded-control transition-colors duration-150 hover:bg-elevada focus-visible:-outline-offset-2`}
                         >
                           <span className="relative shrink-0 self-start">
                             <Avatar usuario={a.actor ?? undefined} nombre={a.actor?.nombre_visible ?? '?'} />
@@ -245,18 +240,18 @@ export default function Campana() {
                             </span>
                           </span>
                           <span className="flex-1 min-w-0 flex flex-col gap-0.5">
-                            <span className={`text-sm break-words ${a.leida ? 'text-texto/70' : 'text-texto font-medium'}`}>
+                            <span className={`break-words leading-snug ${a.leida ? 'text-pendiente' : 'font-semibold'}`}>
                               {texto}
                             </span>
                             {detalle && (
-                              <span className="text-xs text-texto/60 line-clamp-2 whitespace-pre-line">“{detalle}”</span>
+                              <span className="text-sm line-clamp-2 whitespace-pre-line">“{detalle}”</span>
                             )}
-                            <span className="text-xs text-pendiente truncate">
-                              {a.proyecto?.nombre ?? 'Proyecto'} · {haceCuanto(a.creado_en)}
+                            <span className="text-sm text-pendiente truncate">
+                              {a.proyecto?.nombre ?? 'Proyecto'}, {haceCuanto(a.creado_en)}
                             </span>
                           </span>
                           {!a.leida && (
-                            <span className="w-2 h-2 rounded-full bg-acento shrink-0 mt-1.5 shadow-[0_0_8px_var(--color-acento)]" />
+                            <span className="w-2.5 h-2.5 rounded-full bg-acento-vivo shrink-0 mt-1.5" />
                           )}
                         </button>
                       </li>
@@ -273,13 +268,13 @@ export default function Campana() {
         <button
           type="button"
           onClick={() => abrirAviso(saludo)}
-          className="absolute right-0 top-full mt-2 w-72 max-w-[calc(100vw-2rem)] flex gap-3 items-center text-left vidrio border border-acento/40 rounded-tarjeta px-4 py-3 shadow-nivel-3 cursor-pointer hover:border-acento/70 transition origin-top-right animate-entrar"
+          className="presionable absolute right-0 top-full mt-3 w-80 max-w-[calc(100vw-1.5rem)] flex gap-4 items-center text-left bg-polen text-corteza rounded-[26px_6px_26px_26px] px-5 py-4 shadow-panel origin-top-right animate-entrar"
         >
-          <ImagenRamazo tipo={saludo.ramazo?.tipo} tamano="chico" decorativa />
+          <ImagenRamazo tipo={saludo.ramazo?.tipo} decorativa />
           <span className="flex flex-col gap-0.5 min-w-0">
-            <span className="text-sm">{textoSaludo.texto}</span>
+            <span className="font-bold leading-snug">{textoSaludo.texto}</span>
             {textoSaludo.detalle && (
-              <span className="text-xs text-texto/60 line-clamp-2">“{textoSaludo.detalle}”</span>
+              <span className="text-sm line-clamp-2">“{textoSaludo.detalle}”</span>
             )}
           </span>
         </button>

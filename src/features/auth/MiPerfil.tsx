@@ -1,10 +1,13 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
-import { Leaf, Moon } from 'lucide-react'
+import { Camera, LoaderCircle } from 'lucide-react'
 import { useAuth } from './AuthContext'
 import { useUsuario } from './UsuarioContext'
 import { guardarAceptaRamazos, guardarApodo, quitarFoto, subirFoto } from './usuarios'
 import Avatar from '../../components/Avatar'
 import Icono from '../../components/Icono'
+import Interruptor from '../../components/Interruptor'
+import AccionesModal from '../../components/AccionesModal'
+import ImagenRamazo from '../ramazos/ImagenRamazo'
 import Campo from '../../components/Campo'
 import Boton from '../../components/Boton'
 import Aviso from '../../components/Aviso'
@@ -28,7 +31,7 @@ export default function MiPerfil() {
   const [errorModo, setErrorModo] = useState('')
 
   if (!usuario) {
-    return <div className="h-24 rounded-tarjeta esqueleto" />
+    return <div className="h-24 rounded-control esqueleto" />
   }
 
   function empezar() {
@@ -87,98 +90,49 @@ export default function MiPerfil() {
   }
 
   return (
-    <section>
-      <div className="flex items-center gap-4">
+    <section className="flex flex-col gap-6">
+      <div className="flex items-center gap-5">
         <button
           type="button"
           onClick={() => selector.current?.click()}
           disabled={subiendo}
           title="Cambiar foto"
-          className="relative group rounded-full cursor-pointer disabled:cursor-wait shrink-0"
+          className="presionable relative group rounded-full disabled:cursor-wait shrink-0"
         >
           <Avatar usuario={usuario} tamano="grande" />
-          <span className="absolute inset-0 rounded-full bg-fondo/70 text-[11px] text-texto font-medium flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
-            {subiendo ? '...' : 'Cambiar'}
+          <span className="absolute -right-1 -bottom-1 w-8 h-8 rounded-full bg-corteza text-tarjeta flex items-center justify-center">
+            <Icono icono={subiendo ? LoaderCircle : Camera} className={subiendo ? 'animate-spin' : ''} />
           </span>
-          {subiendo && <span className="absolute inset-0 rounded-full border-2 border-acento border-t-transparent animate-spin" />}
         </button>
         <input ref={selector} type="file" accept="image/*" className="hidden" onChange={elegirFoto} />
 
         <div className="min-w-0 flex-1">
-          <p className="font-titulo text-xl font-semibold truncate">{usuario.nombre_visible}</p>
-          {usuario.apodo && <p className="text-sm text-texto/70 truncate">{usuario.nombre}</p>}
+          <p className="text-xl font-bold truncate">{usuario.nombre_visible}</p>
+          {usuario.apodo && <p className="truncate">{usuario.nombre}</p>}
           <p className="text-sm text-pendiente truncate">{sesion?.user.email}</p>
-          <div className="flex gap-3 mt-1 text-xs">
-            <button
-              type="button"
-              onClick={() => selector.current?.click()}
-              disabled={subiendo}
-              className="text-acento hover:underline cursor-pointer disabled:opacity-50"
-            >
-              {subiendo ? 'Subiendo foto...' : usuario.foto_url ? 'Cambiar foto' : 'Subir foto'}
-            </button>
-            {usuario.foto_url && !subiendo && (
-              <button
-                type="button"
-                onClick={() => setQuitando(true)}
-                className="text-pendiente hover:text-peligro cursor-pointer"
-              >
-                Quitar foto
-              </button>
-            )}
-          </div>
         </div>
+      </div>
+
+      <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
         {!editando && (
-          <button
-            type="button"
-            onClick={empezar}
-            className="text-sm text-acento hover:underline cursor-pointer shrink-0"
-          >
+          <button type="button" onClick={empezar} className="enlace">
             {usuario.apodo ? 'Editar apodo' : 'Poner apodo'}
+          </button>
+        )}
+        <button type="button" onClick={() => selector.current?.click()} disabled={subiendo} className="enlace">
+          {subiendo ? 'Subiendo foto...' : usuario.foto_url ? 'Cambiar foto' : 'Subir foto'}
+        </button>
+        {usuario.foto_url && !subiendo && (
+          <button type="button" onClick={() => setQuitando(true)} className="enlace">
+            Quitar foto
           </button>
         )}
       </div>
 
-      {errorFoto && (
-        <div className="mt-4">
-          <Aviso tipo="error" texto={errorFoto} />
-        </div>
-      )}
-
-      <div className="mt-5 pt-4 border-t border-borde flex items-center gap-4">
-        <div className="flex-1 min-w-0">
-          <p className="flex items-center gap-2 text-sm font-medium">
-            <Icono icono={usuario.acepta_ramazos ? Leaf : Moon} className={usuario.acepta_ramazos ? 'text-lista' : 'text-acento'} />
-            {usuario.acepta_ramazos ? 'Recibir ramazos' : 'Modo tranquilo'}
-          </p>
-          <p className="text-xs text-pendiente">
-            {usuario.acepta_ramazos
-              ? 'Tus compañeros pueden lanzarte ramazos. Apágalo si prefieres que no te lleguen.'
-              : 'Nadie te puede lanzar ramazos. Enciéndelo cuando quieras volver a recibirlos.'}
-          </p>
-        </div>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={usuario.acepta_ramazos}
-          aria-label="Recibir ramazos"
-          onClick={alternarRamazos}
-          disabled={cambiandoModo}
-          className={`relative w-11 h-6 rounded-full shrink-0 transition cursor-pointer disabled:cursor-wait ${usuario.acepta_ramazos ? 'bg-acento' : 'bg-borde'}`}
-        >
-          <span
-            className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-texto transition-transform ${usuario.acepta_ramazos ? 'translate-x-5' : ''}`}
-          />
-        </button>
-      </div>
-      {errorModo && (
-        <div className="mt-3">
-          <Aviso tipo="error" texto={errorModo} />
-        </div>
-      )}
+      {errorFoto && <Aviso tipo="error" texto={errorFoto} />}
 
       {editando && (
-        <form onSubmit={guardar} className="mt-5 flex flex-col gap-3">
+        <form onSubmit={guardar} className="flex flex-col gap-3">
           <Campo
             etiqueta="Apodo (déjalo vacío para usar tu nombre)"
             valor={apodo}
@@ -187,16 +141,43 @@ export default function MiPerfil() {
             maximo={40}
           />
           {error && <Aviso tipo="error" texto={error} />}
-          <div className="flex flex-col-reverse sm:flex-row gap-2 sm:gap-3 sm:justify-end">
+          <AccionesModal>
             <Boton variante="secundario" anchoCompleto={false} alHacerClic={() => setEditando(false)}>
               Cancelar
             </Boton>
             <Boton tipo="submit" anchoCompleto={false} cargando={enviando}>
               Guardar
             </Boton>
-          </div>
+          </AccionesModal>
         </form>
       )}
+
+      <button
+        type="button"
+        role="switch"
+        aria-checked={usuario.acepta_ramazos}
+        aria-label="Recibir ramazos"
+        onClick={alternarRamazos}
+        disabled={cambiandoModo}
+        className="presionable w-full text-left flex items-center gap-4 rounded-hoja bg-elevada pl-3 pr-4 py-3 disabled:cursor-wait"
+      >
+        <ImagenRamazo
+          tipo={usuario.acepta_ramazos ? 'ramita' : 'caracol'}
+          tamano="normal"
+          decorativa
+          className={usuario.acepta_ramazos ? '' : 'grayscale opacity-60'}
+        />
+        <span className="flex-1 min-w-0">
+          <span className="block font-bold">{usuario.acepta_ramazos ? 'Recibes ramazos' : 'Modo tranquilo'}</span>
+          <span className="block text-sm">
+            {usuario.acepta_ramazos
+              ? 'Tus compañeros pueden lanzarte ramazos. Apágalo si prefieres que no te lleguen.'
+              : 'Nadie te puede lanzar ramazos. Enciéndelo cuando quieras volver a recibirlos.'}
+          </span>
+        </span>
+        <Interruptor encendido={usuario.acepta_ramazos} />
+      </button>
+      {errorModo && <Aviso tipo="error" texto={errorModo} />}
 
       <Confirmar
         abierto={quitando}

@@ -1,12 +1,12 @@
 import type { Arbol } from '../tareas/arbol'
 import type { TareaConEncargados } from '../../types/db'
 
-export const ANCHO_TAREA = 230
-export const ALTO_TAREA = 112
-export const ANCHO_PROYECTO = 300
-export const ALTO_PROYECTO = 132
-const DISTANCIA_COLUMNAS = 330
-const ESPACIO_VERTICAL = 22
+export const ANCHO_TAREA = 240
+export const ALTO_TAREA = 120
+export const ANCHO_PROYECTO = 212
+export const ALTO_PROYECTO = 212
+export const DISTANCIA_COLUMNAS = 356
+const ESPACIO_VERTICAL = 24
 
 export type Lado = 'der' | 'izq'
 

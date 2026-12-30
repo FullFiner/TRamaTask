@@ -21,11 +21,11 @@ export default function ControlSegmentado<T extends string>({ opciones, valor, a
     <div
       role="radiogroup"
       aria-label={etiqueta}
-      className="relative inline-grid grid-flow-col auto-cols-fr p-1 rounded-control bg-fondo/60 border border-borde"
+      className="relative inline-grid grid-flow-col auto-cols-fr rounded-full bg-tarjeta p-1"
     >
       <span
         aria-hidden="true"
-        className="absolute top-1 bottom-1 left-1 rounded-md bg-elevada border border-borde-fuerte shadow-nivel-1 transition-transform duration-250 ease-suave"
+        className="absolute inset-y-1 left-1 rounded-full bg-corteza transition-transform duration-250 ease-mover"
         style={{ width: `calc((100% - 0.5rem) / ${opciones.length})`, transform: `translateX(${indice * 100}%)` }}
       />
       {opciones.map((o) => {
@@ -37,11 +37,11 @@ export default function ControlSegmentado<T extends string>({ opciones, valor, a
             role="radio"
             aria-checked={activo}
             onClick={() => alCambiar(o.valor)}
-            className={`relative z-10 flex items-center justify-center gap-1.5 px-3 h-7 text-xs sm:text-sm font-medium whitespace-nowrap rounded-md transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-acento ${activo ? 'text-texto' : 'text-pendiente hover:text-texto'}`}
+            className={`relative z-10 flex items-center justify-center gap-1.5 max-[380px]:gap-1 px-2.5 max-[380px]:px-1.5 sm:px-4 h-9 text-sm max-[380px]:text-xs font-semibold whitespace-nowrap rounded-full transition-colors duration-200 ${activo ? 'text-tarjeta' : 'text-texto'}`}
           >
             {o.etiqueta}
             {o.cantidad !== undefined && (
-              <span className={`text-[11px] tabular-nums ${activo ? 'text-acento' : 'text-pendiente/70'}`}>{o.cantidad}</span>
+              <span className={`tabular-nums font-normal ${activo ? 'text-brote' : 'text-pendiente'}`}>{o.cantidad}</span>
             )}
           </button>
         )

@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
-  Background,
   MiniMap,
   ReactFlow,
   ReactFlowProvider,
+  ViewportPortal,
   getViewportForBounds,
   useReactFlow,
   type Node,
@@ -16,7 +16,7 @@ import AristaRama, { type AristaRamaTipo } from './AristaRama'
 import Herramientas from './Herramientas'
 import Leyenda from './Leyenda'
 import { useMovimiento } from './useMovimiento'
-import { acomodar, ALTO_PROYECTO, ALTO_TAREA, ANCHO_PROYECTO, ANCHO_TAREA } from './acomodo'
+import { acomodar, ALTO_PROYECTO, ALTO_TAREA, ANCHO_PROYECTO, ANCHO_TAREA, DISTANCIA_COLUMNAS } from './acomodo'
 import {
   ancestros,
   contarDescendientes,
@@ -27,6 +27,7 @@ import {
 } from '../tareas/arbol'
 import { puedeCrearSubtarea, type Yo } from '../tareas/permisos'
 import { sinMovimiento } from '../ramazos/vuelo'
+import { grosorPorCarga } from '../../lib/ramas'
 import type { EstadoTarea, Proyecto, UsuarioResumen } from '../../types/db'
 
 const tiposDeNodo = { tarea: NodoTarea, proyecto: NodoProyecto }
@@ -34,7 +35,10 @@ const tiposDeArista = { rama: AristaRama }
 const ANCHO_PANEL = 420
 const ANCHO_ESCRITORIO = 640
 const ZOOM_MINIMO_LECTURA = 0.75
-const MARGEN_ENCUADRE = { top: '96px', bottom: '80px', left: '48px', right: '48px' } as const
+const MARGEN_ENCUADRE = { top: '96px', bottom: '64px', left: '84px', right: '48px' } as const
+const MARGEN_CELULAR = { top: '76px', bottom: '92px', left: '16px', right: '16px' } as const
+const ZOOM_MINIMO = 0.12
+const ANILLOS = [0.5, 1.5, 2.5, 3.5].map((n) => n * DISTANCIA_COLUMNAS)
 
 type NodoMapa = NodoProyectoTipo | NodoTareaTipo
 
@@ -63,14 +67,19 @@ export default function Mapa(props: Props) {
 }
 
 const colorMinimapa: Record<EstadoTarea, string> = {
-  pendiente: 'var(--color-pendiente)',
-  en_revision: 'var(--color-revision)',
-  lista: 'var(--color-lista)',
+  pendiente: 'var(--color-borde-fuerte)',
+  en_revision: 'var(--color-polen)',
+  lista: 'var(--color-savia)',
 }
 
 function colorEnMinimapa(nodo: Node) {
-  if (nodo.type === 'proyecto') return 'var(--color-acento)'
+  if (nodo.type === 'proyecto') return 'var(--color-corteza)'
   return colorMinimapa[(nodo as NodoTareaTipo).data.tarea.estado]
+}
+
+function contarFinales(arbol: Arbol, id: string): number {
+  const hijos = arbol.hijosDe.get(id) ?? []
+  return hijos.length === 0 ? 1 : hijos.reduce((suma, h) => suma + contarFinales(arbol, h.id), 0)
 }
 
 function Lienzo({
@@ -93,7 +102,7 @@ function Lienzo({
   const encuadrado = useRef(false)
   const ultimaCentrada = useRef<string | null>(null)
   const contenedor = useRef<HTMLDivElement>(null)
-  const [conLuz] = useState(() => !sinMovimiento())
+  const [camina] = useState(() => !sinMovimiento())
 
   const ruta = useMemo(() => {
     const tarea = seleccionada ? arbol.porId.get(seleccionada) : undefined
@@ -155,7 +164,9 @@ function Lienzo({
       data: {
         estado: arbol.porId.get(hasta)?.estado ?? 'pendiente',
         enRuta: ruta.has(hasta),
-        conLuz,
+        camina,
+        grosor: grosorPorCarga(contarFinales(arbol, hasta)),
+        desdeProyecto: desde === 'proyecto',
       },
     }))
 
@@ -163,7 +174,7 @@ function Lienzo({
     for (const t of arbol.porId.values()) padres.set(t.id, t.padre_id ?? 'proyecto')
 
     return { nodos: [nodoProyecto, ...nodosTarea] as NodoMapa[], aristas, padres }
-  }, [proyecto, arbol, usuarios, yo, plegados, seleccionada, ruta, conLuz, alPlegar, alCrearTarea])
+  }, [proyecto, arbol, usuarios, yo, plegados, seleccionada, ruta, camina, alPlegar, alCrearTarea])
 
   const nodosAnimados = useMovimiento(nodos, padres)
 
@@ -199,7 +210,7 @@ function Lienzo({
     (duracion: number) => {
       const caja = contenedor.current
       if (!caja) return
-      const vista = getViewportForBounds(limites, caja.clientWidth, caja.clientHeight, 0.2, 1, MARGEN_ENCUADRE)
+      const vista = getViewportForBounds(limites, caja.clientWidth, caja.clientHeight, ZOOM_MINIMO, 1, caja.clientWidth < ANCHO_ESCRITORIO ? MARGEN_CELULAR : MARGEN_ENCUADRE)
       setViewport(vista, { duration: duracion })
     },
     [limites, setViewport],
@@ -242,7 +253,7 @@ function Lienzo({
         nodesDraggable={false}
         nodesConnectable={false}
         elementsSelectable={false}
-        minZoom={0.2}
+        minZoom={ZOOM_MINIMO}
         maxZoom={1.75}
         onInit={() => setListo(true)}
         onNodeClick={(_evento, nodo) => {
@@ -251,34 +262,36 @@ function Lienzo({
           else alAbrirTarea(nodo.id)
         }}
       >
-        <Background gap={28} size={1.5} />
+        <ViewportPortal>
+          <svg aria-hidden="true" className="absolute overflow-visible pointer-events-none -z-10" width="1" height="1">
+            {ANILLOS.map((radio) => (
+              <ellipse key={radio} rx={radio} ry={radio * 0.96} fill="none" strokeWidth="2.5" className="stroke-borde" />
+            ))}
+          </svg>
+        </ViewportPortal>
         <MiniMap
           position="bottom-right"
           pannable
           zoomable
           nodeColor={colorEnMinimapa}
-          nodeBorderRadius={10}
+          nodeBorderRadius={36}
           nodeStrokeWidth={0}
           ariaLabel="Minimapa del proyecto"
-          className="max-sm:!hidden !m-3"
-          style={{ width: 168, height: 112 }}
+          className="max-sm:!hidden !m-4"
+          style={{ width: 176, height: 116 }}
         />
       </ReactFlow>
 
-      <div
-        className={`pointer-events-none absolute inset-x-0 bottom-0 z-10 p-3 flex items-end justify-center sm:justify-start transition-[right] duration-250 ease-suave ${panelAbierto ? 'sm:right-[420px]' : ''}`}
-      >
-        <div className="hidden lg:block">
-          <Leyenda />
-        </div>
-        <div className="absolute left-1/2 -translate-x-1/2 bottom-3">
-          <Herramientas
-            alEncuadrar={() => encuadrar(400)}
-            alPlegarTodo={alPlegarTodo}
-            alDesplegarTodo={alDesplegarTodo}
-            hayRamas={hayRamas}
-          />
-        </div>
+      <div className="pointer-events-none absolute z-10 inset-x-0 bottom-4 flex justify-center sm:inset-x-auto sm:left-4 sm:inset-y-0 sm:items-center">
+        <Herramientas
+          alEncuadrar={() => encuadrar(400)}
+          alPlegarTodo={alPlegarTodo}
+          alDesplegarTodo={alDesplegarTodo}
+          hayRamas={hayRamas}
+        />
+      </div>
+      <div className={`pointer-events-none absolute z-10 left-4 bottom-4 hidden ${panelAbierto ? 'xl:block' : 'md:block'}`}>
+        <Leyenda />
       </div>
     </div>
   )

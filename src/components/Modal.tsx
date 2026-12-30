@@ -66,21 +66,21 @@ export default function Modal({ titulo, abierto, alCerrar, icono, children }: Pr
   if (!abierto) return null
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-fondo/70 backdrop-blur-sm animate-fundido" onClick={alCerrar} />
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 sm:p-4">
+      <div className="absolute inset-0 bg-corteza/55 animate-fundido" onClick={alCerrar} />
       <div
         ref={caja}
         role="dialog"
         aria-modal="true"
         aria-label={titulo}
         tabIndex={-1}
-        className="relative w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto vidrio border border-borde rounded-panel p-5 sm:p-6 shadow-nivel-3 animate-modal outline-none"
+        className="relative w-full max-w-lg max-h-[calc(100dvh-1.5rem)] overflow-y-auto overscroll-contain bg-tarjeta rounded-panel p-5 sm:p-7 shadow-panel animate-modal outline-none"
       >
         <div className="flex items-start gap-3 mb-4">
           {icono}
-          <h2 className="flex-1 min-w-0 text-xl font-semibold self-center break-words">{titulo}</h2>
-          <div className="-mr-2 -mt-1">
-            <BotonIcono icono={X} texto="Cerrar" lado="abajo" alHacerClic={alCerrar} />
+          <h2 className="flex-1 min-w-0 text-2xl font-bold self-center break-words">{titulo}</h2>
+          <div className="-mr-2">
+            <BotonIcono icono={X} texto="Cerrar" lado="esquina-abajo" alHacerClic={alCerrar} />
           </div>
         </div>
         {children}

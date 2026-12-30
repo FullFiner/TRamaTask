@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { Eye } from 'lucide-react'
 import Modal from '../../components/Modal'
+import AccionesModal from '../../components/AccionesModal'
 import Campo from '../../components/Campo'
 import Boton from '../../components/Boton'
 import Aviso from '../../components/Aviso'
+import Nota from '../../components/Nota'
 import SelectorUsuarios from './SelectorUsuarios'
 import { pedirRevision } from './api'
 import type { Yo } from './permisos'
@@ -43,7 +45,7 @@ function Contenido({ tarea, usuarios, roles, yo, advertencia, alCerrar, alEnviar
   if (posibles.length === 0) {
     return (
       <div className="flex flex-col gap-4">
-        <p className="text-sm text-texto/80">
+        <p>
           No hay nadie más en el proyecto que pueda revisarla (los encargados no se revisan a sí mismos). Invita a
           alguien o márcala como lista directamente.
         </p>
@@ -96,7 +98,7 @@ function Contenido({ tarea, usuarios, roles, yo, advertencia, alCerrar, alEnviar
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-sm text-texto/80">
+      <p>
         ¿A quién le pides que la mire? Podrán comentar, aprobarla o pedir cambios. Basta con una aprobación.
       </p>
 
@@ -109,10 +111,11 @@ function Contenido({ tarea, usuarios, roles, yo, advertencia, alCerrar, alEnviar
               type="button"
               disabled={o.desactivada}
               onClick={() => setDestino(o.valor)}
-              className={`flex flex-col gap-0.5 text-left rounded-control border px-3 py-2 transition outline-none focus-visible:ring-2 focus-visible:ring-acento ${activa ? 'border-acento/70 bg-acento/10 shadow-nivel-1' : 'border-borde hover:bg-elevada/60 hover:border-borde-fuerte'} ${o.desactivada ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'}`}
+              aria-pressed={activa}
+              className={`presionable flex flex-col gap-0.5 text-left rounded-hoja px-3.5 py-2.5 ${activa ? 'bg-corteza text-tarjeta' : 'bg-elevada enabled:hover:bg-borde'} ${o.desactivada ? 'opacity-50 cursor-not-allowed' : ''}`}
             >
-              <span className={`text-sm font-medium ${activa ? 'text-acento' : ''}`}>{o.titulo}</span>
-              <span className="text-xs text-pendiente line-clamp-2">{o.detalle}</span>
+              <span className="font-bold">{o.titulo}</span>
+              <span className="text-xs line-clamp-2">{o.detalle}</span>
             </button>
           )
         })}
@@ -131,21 +134,17 @@ function Contenido({ tarea, usuarios, roles, yo, advertencia, alCerrar, alEnviar
         marcador="Ej: No sé si la conclusión quedó clara."
       />
 
-      {advertencia && (
-        <p className="text-xs border border-revision/35 bg-revision/10 text-revision rounded-control px-3 py-2">
-          {advertencia}
-        </p>
-      )}
+      {advertencia && <Nota>{advertencia}</Nota>}
       {error && <Aviso tipo="error" texto={error} />}
 
-      <div className="flex flex-col-reverse sm:flex-row gap-2 sm:gap-3 sm:justify-end">
+      <AccionesModal>
         <Boton variante="secundario" anchoCompleto={false} alHacerClic={alCerrar}>
           Cancelar
         </Boton>
         <Boton anchoCompleto={false} icono={Eye} cargando={enviando} alHacerClic={enviar}>
           Pedir revisión
         </Boton>
-      </div>
+      </AccionesModal>
     </div>
   )
 }

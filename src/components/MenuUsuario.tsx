@@ -9,25 +9,26 @@ import { mensajeError } from '../lib/mensajeError'
 import { useToast } from '../lib/toasts'
 import Avatar from './Avatar'
 import Icono from './Icono'
+import Interruptor from './Interruptor'
 import Modal from './Modal'
 
 const estiloOpcion =
-  'w-full flex items-center gap-2.5 px-2.5 h-9 rounded-md text-sm text-left transition cursor-pointer outline-none focus-visible:bg-elevada focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-acento/60'
+  'w-full flex items-center gap-3 px-3 h-11 rounded-control text-base font-medium text-left transition-colors duration-150'
 
 function Opcion({ icono, children, alHacerClic, peligro = false }: { icono: LucideIcon; children: ReactNode; alHacerClic: () => void; peligro?: boolean }) {
   return (
     <button
       type="button"
       onClick={alHacerClic}
-      className={`${estiloOpcion} ${peligro ? 'text-peligro hover:bg-peligro/10' : 'text-texto/90 hover:bg-elevada'}`}
+      className={`${estiloOpcion} ${peligro ? 'text-peligro hover:bg-peligro/10' : 'hover:bg-elevada'}`}
     >
-      <Icono icono={icono} className={peligro ? '' : 'text-pendiente'} />
+      <Icono icono={icono} />
       {children}
     </button>
   )
 }
 
-export default function MenuUsuario() {
+export default function MenuUsuario({ compacto = false }: { compacto?: boolean }) {
   const { sesion } = useAuth()
   const { usuario, recargar } = useUsuario()
   const avisar = useToast()
@@ -80,22 +81,29 @@ export default function MenuUsuario() {
         aria-haspopup="menu"
         aria-expanded={abierto}
         aria-label="Menú de tu cuenta"
-        className={`flex items-center gap-2 h-9 pl-1 pr-2 rounded-full transition cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-acento ${abierto ? 'bg-elevada' : 'hover:bg-elevada'}`}
+        className={`presionable flex items-center gap-2 h-10 pl-1 pr-1 rounded-full ${compacto ? '' : 'sm:pr-3'} ${abierto ? 'bg-tarjeta' : 'hover:bg-tarjeta'}`}
       >
         <Avatar usuario={usuario} tamano="mediano" />
-        <span className="text-sm font-medium hidden sm:inline max-w-36 truncate">{usuario.nombre_visible}</span>
-        <Icono icono={ChevronDown} tamano="chico" className={`text-pendiente transition-transform duration-200 ${abierto ? 'rotate-180' : ''}`} />
+        {!compacto && (
+          <>
+            <span className="font-semibold hidden sm:inline max-w-36 truncate">{usuario.nombre_visible}</span>
+            <Icono
+              icono={ChevronDown}
+              className={`max-sm:hidden transition-transform duration-200 ease-suave ${abierto ? 'rotate-180' : ''}`}
+            />
+          </>
+        )}
       </button>
 
       {abierto && (
         <div
           role="menu"
-          className="absolute right-0 top-full mt-2 w-64 vidrio border border-borde rounded-tarjeta shadow-nivel-3 p-1.5 origin-top-right animate-entrar z-50"
+          className="absolute right-0 top-full mt-2 w-72 bg-tarjeta rounded-panel shadow-panel p-2 origin-top-right animate-entrar z-50"
         >
-          <div className="flex items-center gap-3 px-2.5 py-2.5 mb-1 border-b border-borde">
+          <div className="flex items-center gap-3 px-3 pt-2 pb-3">
             <Avatar usuario={usuario} />
             <div className="min-w-0">
-              <p className="text-sm font-semibold truncate">{usuario.nombre_visible}</p>
+              <p className="text-base font-bold truncate">{usuario.nombre_visible}</p>
               <p className="text-xs text-pendiente truncate">{sesion?.user.email}</p>
             </div>
           </div>
@@ -116,19 +124,13 @@ export default function MenuUsuario() {
             aria-checked={tranquilo}
             onClick={alternarModo}
             disabled={cambiandoModo}
-            className={`${estiloOpcion} text-texto/90 hover:bg-elevada disabled:cursor-wait`}
+            className={`${estiloOpcion} hover:bg-elevada disabled:cursor-wait`}
           >
-            <Icono icono={Moon} className={tranquilo ? 'text-acento' : 'text-pendiente'} />
+            <Icono icono={Moon} />
             <span className="flex-1">Modo tranquilo</span>
-            <span className={`relative w-8 h-[18px] rounded-full shrink-0 transition-colors ${tranquilo ? 'bg-acento' : 'bg-borde'}`}>
-              <span
-                className={`absolute top-0.5 left-0.5 w-3.5 h-3.5 rounded-full bg-texto transition-transform duration-200 ease-suave ${tranquilo ? 'translate-x-3.5' : ''}`}
-              />
-            </span>
+            <Interruptor encendido={tranquilo} />
           </button>
-          {errorModo && <p className="px-2.5 py-1 text-xs text-peligro">{errorModo}</p>}
-
-          <div className="my-1 border-t border-borde" />
+          {errorModo && <p className="px-3 py-1 text-xs font-medium text-peligro">{errorModo}</p>}
 
           <Opcion icono={LogOut} peligro alHacerClic={() => supabase.auth.signOut()}>
             Cerrar sesión

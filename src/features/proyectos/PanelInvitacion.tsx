@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check, Copy, Link2, RefreshCw } from 'lucide-react'
+import { Check, Copy, RefreshCw } from 'lucide-react'
 import Confirmar from '../../components/Confirmar'
 import Boton from '../../components/Boton'
 import Icono from '../../components/Icono'
@@ -27,15 +27,10 @@ export default function PanelInvitacion({ idProyecto, codigo, alCambiar }: Props
   }
 
   return (
-    <section className="relative overflow-hidden rounded-tarjeta border border-acento/25 bg-linear-to-br from-acento/12 via-tarjeta/60 to-violeta/8 p-4 flex flex-col gap-3 shadow-nivel-1">
-      <div className="flex gap-3">
-        <span className="w-9 h-9 shrink-0 rounded-full bg-acento/15 text-acento flex items-center justify-center">
-          <Icono icono={Link2} />
-        </span>
-        <div>
-          <h2 className="font-sans text-sm font-semibold">Invitar al proyecto</h2>
-          <p className="text-xs text-pendiente">Comparte este link. Quien entre quedará como agente.</p>
-        </div>
+    <section className="rounded-hoja-izq bg-polen p-6 flex flex-col gap-3.5">
+      <div>
+        <h2 className="text-xl font-bold">Invita a tu grupo</h2>
+        <p className="text-sm">Comparte este link. Quien entre quedará como agente.</p>
       </div>
       {link ? (
         <input
@@ -43,10 +38,10 @@ export default function PanelInvitacion({ idProyecto, codigo, alCambiar }: Props
           value={link}
           aria-label="Link de invitación"
           onFocus={(e) => e.target.select()}
-          className="w-full bg-fondo/70 border border-borde rounded-control px-3 py-2 text-sm text-texto/90 outline-none focus:border-acento/60 transition-colors"
+          className="w-full bg-tarjeta rounded-control px-3.5 h-11 text-sm"
         />
       ) : (
-        <div className="h-9 rounded-control esqueleto" />
+        <div className="h-11 rounded-control esqueleto" />
       )}
       <Boton icono={copiado ? Check : Copy} alHacerClic={copiar} deshabilitado={!link}>
         {copiado ? 'Copiado' : 'Copiar link'}
@@ -54,7 +49,7 @@ export default function PanelInvitacion({ idProyecto, codigo, alCambiar }: Props
       <button
         type="button"
         onClick={() => setConfirmando(true)}
-        className="self-center flex items-center gap-1.5 text-xs text-pendiente hover:text-texto transition-colors rounded cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-acento"
+        className="self-center flex items-center gap-1.5 text-sm font-semibold underline underline-offset-3 rounded"
       >
         <Icono icono={RefreshCw} tamano="chico" />
         Generar un link nuevo

@@ -7,7 +7,7 @@ function diasEntre(desde: string, hasta: string) {
   return Math.round((Date.parse(`${hasta}T00:00:00Z`) - Date.parse(`${desde}T00:00:00Z`)) / DIA_MS)
 }
 
-export function progreso(tareas: TareaDeTarjeta[]) {
+export function progreso(tareas: Pick<TareaDeTarjeta, 'id' | 'padre_id' | 'estado'>[]) {
   const conHijos = new Set(tareas.map((t) => t.padre_id).filter(Boolean))
   const finales = tareas.filter((t) => !conHijos.has(t.id))
   const total = finales.length

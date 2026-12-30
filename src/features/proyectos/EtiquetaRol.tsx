@@ -4,10 +4,9 @@ import type { Rol } from '../../types/db'
 
 export default function EtiquetaRol({ rol }: { rol: Rol }) {
   const esLider = rol === 'lider'
-  const estilo = esLider ? 'bg-acento/15 text-acento border-acento/40' : 'bg-pendiente/10 text-pendiente border-pendiente/30'
 
   return (
-    <span className={`inline-flex items-center gap-1 shrink-0 text-xs font-medium px-2 py-0.5 rounded-full border ${estilo}`}>
+    <span className={`inline-flex items-center gap-1.5 shrink-0 text-sm font-semibold ${esLider ? 'text-acento' : 'text-pendiente'}`}>
       <Icono icono={esLider ? Crown : UserRound} tamano="chico" />
       {esLider ? 'Líder' : 'Agente'}
     </span>

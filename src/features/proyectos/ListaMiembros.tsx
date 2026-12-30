@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Crown, UserMinus, UserRound, Users } from 'lucide-react'
+import { Crown, UserMinus, UserRound } from 'lucide-react'
 import Avatar from '../../components/Avatar'
 import BotonIcono from '../../components/BotonIcono'
 import Confirmar from '../../components/Confirmar'
@@ -45,23 +45,23 @@ export default function ListaMiembros({ idProyecto, miembros, miId, soyLider, al
   const esYo = accion?.miembro.usuario.id === miId
 
   return (
-    <Seccion titulo="Miembros" icono={Users} cantidad={miembros.length}>
-      <ul className="flex flex-col gap-0.5 -mx-2">
+    <Seccion titulo="Miembros" cantidad={miembros.length}>
+      <ul className="flex flex-col gap-1 -mx-2">
         {miembros.map((m) => (
-          <li key={m.usuario.id} className="flex items-center gap-2 rounded-control pr-1 hover:bg-elevada/50 transition-colors">
+          <li key={m.usuario.id} className="flex items-center gap-2 rounded-full pr-1 hover:bg-elevada transition-colors duration-150">
             <button
               type="button"
               onClick={() => alAbrirUsuario?.(m.usuario.id)}
               disabled={!alAbrirUsuario}
-              className="flex items-center gap-3 min-w-0 flex-1 text-left px-2 py-2 rounded-control enabled:hover:text-acento transition-colors enabled:cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-acento"
+              className="flex items-center gap-3 min-w-0 flex-1 text-left px-2 py-2 rounded-full"
             >
               <Avatar usuario={m.usuario} />
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium truncate">
+                <p className="font-semibold truncate">
                   {m.usuario.nombre_visible}
                   {m.usuario.id === miId && <span className="text-pendiente font-normal"> (tú)</span>}
                 </p>
-                {m.usuario.apodo && <p className="text-xs text-pendiente truncate">{m.usuario.nombre}</p>}
+                {m.usuario.apodo && <p className="text-sm text-pendiente truncate">{m.usuario.nombre}</p>}
               </div>
             </button>
             <EtiquetaRol rol={m.rol} />
@@ -82,7 +82,7 @@ export default function ListaMiembros({ idProyecto, miembros, miId, soyLider, al
                     alHacerClic={() => setAccion({ tipo: 'sacar', miembro: m })}
                   />
                 ) : (
-                  <span className="w-7 h-7" />
+                  <span className="w-8 h-8 pointer-coarse:w-10" />
                 )}
               </div>
             )}

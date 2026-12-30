@@ -1,8 +1,10 @@
 import { useState, type FormEvent } from 'react'
 import Modal from '../../components/Modal'
+import AccionesModal from '../../components/AccionesModal'
 import Campo from '../../components/Campo'
 import Boton from '../../components/Boton'
 import Aviso from '../../components/Aviso'
+import Nota from '../../components/Nota'
 import SelectorUsuarios from './SelectorUsuarios'
 import { mensajeError } from '../../lib/mensajeError'
 import { formatearFecha } from '../../lib/fechas'
@@ -95,12 +97,8 @@ function Contenido({
   return (
     <Modal titulo={titulo} abierto alCerrar={alCerrar}>
       <form onSubmit={enviar} className="flex flex-col gap-4">
-        {contexto && <p className="text-xs text-pendiente -mt-2">{contexto}</p>}
-        {advertencia && (
-          <p className="text-xs border border-revision/35 bg-revision/10 text-revision rounded-control px-3 py-2">
-            {advertencia}
-          </p>
-        )}
+        {contexto && <p className="-mt-3">{contexto}</p>}
+        {advertencia && <Nota>{advertencia}</Nota>}
         <Campo etiqueta="Título" valor={valores.titulo} alCambiar={(v) => cambiar('titulo', v)} maximo={120} />
         <Campo
           etiqueta="¿Qué hay que hacer? (opcional)"
@@ -124,7 +122,7 @@ function Contenido({
             <button
               type="button"
               onClick={() => cambiar('fecha_limite', '')}
-              className={`text-xs text-pendiente hover:text-texto transition-colors rounded px-1 cursor-pointer ${ayudaFecha ? 'mb-8' : 'mb-3'}`}
+              className={`enlace text-sm ${ayudaFecha ? 'mb-9' : 'mb-3'}`}
             >
               Quitar
             </button>
@@ -132,8 +130,8 @@ function Contenido({
         </div>
         {opcionesEncargados && opcionesEncargados.length > 0 && (
           <div className="flex flex-col gap-1.5">
-            <p className="text-sm font-medium text-texto/80">Encargados</p>
-            {notaEncargados && <p className="text-xs text-pendiente">{notaEncargados}</p>}
+            <p className="text-sm font-semibold">Encargados</p>
+            {notaEncargados && <p className="text-sm text-pendiente">{notaEncargados}</p>}
             <SelectorUsuarios
               opciones={opcionesEncargados}
               elegidos={valores.encargados}
@@ -142,14 +140,14 @@ function Contenido({
           </div>
         )}
         {error && <Aviso tipo="error" texto={error} />}
-        <div className="flex flex-col-reverse sm:flex-row gap-2 sm:gap-3 sm:justify-end">
+        <AccionesModal>
           <Boton variante="secundario" anchoCompleto={false} alHacerClic={alCerrar}>
             Cancelar
           </Boton>
           <Boton tipo="submit" anchoCompleto={false} cargando={enviando}>
             {textoBoton}
           </Boton>
-        </div>
+        </AccionesModal>
       </form>
     </Modal>
   )

@@ -8,9 +8,9 @@ type Props = {
 }
 
 const estilos = {
-  chico: { separacion: '-space-x-1', extra: 'w-5 h-5 text-[10px]' },
-  mediano: { separacion: '-space-x-1.5', extra: 'w-7 h-7 text-[11px]' },
-  normal: { separacion: '-space-x-2', extra: 'w-9 h-9 text-xs' },
+  chico: { separacion: '-space-x-1.5', extra: 'w-6 h-6 text-[11px]' },
+  mediano: { separacion: '-space-x-2', extra: 'w-8 h-8 text-xs' },
+  normal: { separacion: '-space-x-2', extra: 'w-9 h-9 text-sm' },
 }
 
 export default function PilaAvatares({ usuarios, maximo = 3, tamano = 'chico' }: Props) {
@@ -25,9 +25,7 @@ export default function PilaAvatares({ usuarios, maximo = 3, tamano = 'chico' }:
       ))}
       {ocultos.length > 0 && (
         <Tooltip texto={ocultos.map((u) => u.nombre_visible).join(', ')}>
-          <span
-            className={`${estilo.extra} rounded-full bg-elevada text-pendiente font-semibold flex items-center justify-center shadow-[0_0_0_1.5px_var(--color-fondo)]`}
-          >
+          <span className={`${estilo.extra} rounded-full bg-corteza text-tarjeta font-semibold flex items-center justify-center`}>
             +{ocultos.length}
           </span>
         </Tooltip>
