@@ -2,6 +2,10 @@
 
 **Organiza los trabajos en grupo como un mapa.**
 
+**[Abrir Tramatask](https://tramatask.vercel.app)**
+
+![Mapa de un proyecto en Tramatask: el proyecto al centro, con sus tareas y subtareas como hojas a los lados](docs/mapa.png)
+
 Tramatask es una página web para que un grupo (de la universidad, del colegio o de cualquier equipo) se organice al hacer un trabajo juntos. En vez de una lista larga de pendientes, todo se ve como un mapa con ramas: el proyecto va al centro y de él salen las tareas, de las tareas salen las subtareas, y en cada una se ve quién está a cargo.
 
 Así, de un vistazo, todos saben qué falta, quién está haciendo qué y cuánto llevan.
