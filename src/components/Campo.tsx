@@ -18,10 +18,10 @@ type Props = {
 }
 
 const estiloCasilla =
-  'w-full bg-fondo/60 border rounded-control text-base sm:text-sm text-texto placeholder:text-pendiente/60 outline-none transition duration-150 ease-suave hover:border-borde-fuerte focus:bg-fondo focus:ring-4'
+  'w-full bg-tarjeta border-[1.5px] rounded-control text-base text-texto placeholder:text-pendiente/80 outline-none focus-visible:outline-none transition-[border-color,box-shadow] duration-150 ease-[ease]'
 
-const estiloNormal = 'border-borde focus:border-acento focus:ring-acento/15'
-const estiloError = 'border-peligro/70 hover:border-peligro focus:border-peligro focus:ring-peligro/15'
+const estiloNormal = 'border-borde-fuerte hover:border-texto focus:border-texto focus:shadow-[0_0_0_3px_var(--color-polen)]'
+const estiloError = 'border-peligro focus:shadow-[0_0_0_3px_var(--color-polen)]'
 
 export default function Campo({
   etiqueta,
@@ -47,7 +47,7 @@ export default function Campo({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-medium text-texto/80">
+      <label htmlFor={id} className="text-sm font-semibold">
         {etiqueta}
       </label>
       {filas ? (
@@ -60,14 +60,12 @@ export default function Campo({
           maxLength={maximo}
           aria-invalid={error ? true : undefined}
           aria-describedby={mensaje ? idMensaje : undefined}
-          className={`${estiloCasilla} ${borde} px-3 py-2.5 resize-none`}
+          className={`${estiloCasilla} ${borde} px-3.5 py-2.5 resize-none`}
         />
       ) : (
-        <div className="relative group/campo">
+        <div className="relative">
           {icono && (
-            <span
-              className={`absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none transition-colors ${error ? 'text-peligro' : 'text-pendiente group-focus-within/campo:text-acento'}`}
-            >
+            <span className={`absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none ${error ? 'text-peligro' : 'text-pendiente'}`}>
               <Icono icono={icono} />
             </span>
           )}
@@ -82,7 +80,7 @@ export default function Campo({
             max={fechaMaxima}
             aria-invalid={error ? true : undefined}
             aria-describedby={mensaje ? idMensaje : undefined}
-            className={`${estiloCasilla} ${borde} h-10 ${icono ? 'pl-9' : 'pl-3'} ${esClave ? 'pr-10' : 'pr-3'} ${tipo === 'date' ? '[color-scheme:dark]' : ''}`}
+            className={`${estiloCasilla} ${borde} h-11 ${icono ? 'pl-10' : 'pl-3.5'} ${esClave ? 'pr-12' : 'pr-3.5'}`}
           />
           {esClave && (
             <button
@@ -90,7 +88,7 @@ export default function Campo({
               onClick={() => setVisible(!visible)}
               aria-label={visible ? 'Ocultar clave' : 'Mostrar clave'}
               aria-pressed={visible}
-              className="absolute right-1.5 top-1/2 -translate-y-1/2 w-7 h-7 flex items-center justify-center rounded-md text-pendiente hover:text-texto hover:bg-elevada transition cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-acento"
+              className="presionable absolute right-1.5 inset-y-0 my-auto w-8 h-8 flex items-center justify-center rounded-full hover:bg-elevada"
             >
               <Icono icono={visible ? EyeOff : Eye} />
             </button>
@@ -98,7 +96,7 @@ export default function Campo({
         </div>
       )}
       {error ? (
-        <p id={idMensaje} className="text-xs text-peligro flex items-center gap-1.5">
+        <p id={idMensaje} className="text-xs font-medium text-peligro flex items-center gap-1.5">
           <Icono icono={CircleAlert} tamano="chico" />
           {error}
         </p>

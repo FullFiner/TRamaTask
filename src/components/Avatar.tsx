@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import { useColorDe } from '../lib/colores'
-import Tooltip from './Tooltip'
+import { fotoSegura } from '../lib/foto'
+import Tooltip, { type LadoTooltip } from './Tooltip'
 import type { UsuarioResumen } from '../types/db'
 
 export type UsuarioAvatar = Pick<UsuarioResumen, 'id' | 'nombre_visible'> & { foto_url?: string | null }
@@ -9,42 +11,45 @@ type Props = {
   nombre?: string
   tamano?: 'chico' | 'mediano' | 'normal' | 'grande'
   conTooltip?: boolean
+  lado?: LadoTooltip
 }
 
 const tamanos = {
-  chico: { clases: 'w-5 h-5 text-[10px]', hueco: 1.5, anillo: 1.5 },
-  mediano: { clases: 'w-7 h-7 text-xs', hueco: 1.5, anillo: 1.5 },
-  normal: { clases: 'w-9 h-9 text-sm', hueco: 2, anillo: 2 },
-  grande: { clases: 'w-14 h-14 text-xl', hueco: 2.5, anillo: 2.5 },
+  chico: { clases: 'w-6 h-6 text-[12px]', anillo: 2 },
+  mediano: { clases: 'w-8 h-8 text-sm', anillo: 2 },
+  normal: { clases: 'w-9 h-9 text-base', anillo: 2.5 },
+  grande: { clases: 'w-18 h-18 text-3xl', anillo: 4 },
 }
 
-export default function Avatar({ usuario, nombre, tamano = 'normal', conTooltip = false }: Props) {
+export default function Avatar({ usuario, nombre, tamano = 'normal', conTooltip = false, lado }: Props) {
   const color = useColorDe(usuario?.id)
   const texto = usuario?.nombre_visible ?? nombre ?? '?'
-  const inicial = texto.trim().charAt(0).toUpperCase() || '?'
+  const inicial = Array.from(texto.trim())[0]?.toUpperCase() ?? '?'
+  const [fotoRota, setFotoRota] = useState<string | null>(null)
+  const foto = fotoSegura(usuario?.foto_url)
   const medida = tamanos[tamano]
-  const anillo = `0 0 0 ${medida.hueco}px var(--color-fondo), 0 0 0 ${medida.hueco + medida.anillo}px ${color}`
   const clases = `${medida.clases} shrink-0 rounded-full`
 
-  const imagen = usuario?.foto_url ? (
+  const imagen = foto && foto !== fotoRota ? (
     <img
-      src={usuario.foto_url}
+      src={foto}
       alt={texto}
+      onError={() => setFotoRota(foto)}
       title={conTooltip ? undefined : texto}
-      className={`${clases} object-cover bg-fondo`}
-      style={{ boxShadow: anillo }}
+      className={`${clases} object-cover`}
+      style={{ background: color, border: `${medida.anillo}px solid ${color}`, boxShadow: '0 0 0 1.5px var(--color-corteza)' }}
     />
   ) : (
     <span
       role="img"
       aria-label={texto}
       title={conTooltip ? undefined : texto}
-      className={`${clases} font-titulo font-semibold flex items-center justify-center select-none`}
-      style={{ boxShadow: anillo, background: `color-mix(in srgb, ${color} 18%, var(--color-fondo))`, color }}
+      className={`${clases} font-bold leading-none flex items-center justify-center select-none text-corteza`}
+      style={{ background: color, boxShadow: '0 0 0 1.5px var(--color-corteza)' }}
     >
       {inicial}
     </span>
   )
 
-  return conTooltip ? <Tooltip texto={texto}>{imagen}</Tooltip> : imagen
+  return conTooltip ? <Tooltip texto={texto} lado={lado}>{imagen}</Tooltip> : imagen
 }

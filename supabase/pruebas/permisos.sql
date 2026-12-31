@@ -41,8 +41,16 @@ begin
     where proyecto_id = v_proyecto and usuario_id = v_lider and rol = 'lider';
     r := r || (case when v_filas = 1 then '✅ ' else '❌ ' end || 'El creador queda como líder');
 
+    reset role;
     insert into public.miembros (proyecto_id, usuario_id) values (v_proyecto, v_agente), (v_proyecto, v_otro);
-    r := r || '✅ El líder agrega miembros'::text;
+    set local role authenticated;
+
+    begin
+      insert into public.miembros (proyecto_id, usuario_id) values (v_proyecto, v_ajeno);
+      r := r || '❌ El líder metió a alguien sin su permiso'::text;
+    exception when others then
+      r := r || '✅ El líder no mete a nadie a mano: se entra con el link'::text;
+    end;
 
     insert into public.tareas (proyecto_id, titulo) values (v_proyecto, 'Tarea 1') returning id into v_t1;
     insert into public.tareas (proyecto_id, titulo) values (v_proyecto, 'Tarea 2') returning id into v_t2;

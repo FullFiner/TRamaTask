@@ -1,7 +1,8 @@
 import { useCallback, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { CircleCheck, Info, X } from 'lucide-react'
+import { Info, X } from 'lucide-react'
 import Icono from './Icono'
+import SimboloEstado from './SimboloEstado'
 import { ToastsContext, type TipoToast } from '../lib/toasts'
 
 type Toast = {
@@ -14,11 +15,6 @@ type Toast = {
 const DURACION = 3800
 const SALIDA = 200
 const MAXIMO = 3
-
-const estilos: Record<TipoToast, { icono: typeof CircleCheck; color: string; barra: string }> = {
-  exito: { icono: CircleCheck, color: 'text-lista bg-lista/15', barra: 'bg-lista/70' },
-  info: { icono: Info, color: 'text-acento bg-acento/15', barra: 'bg-acento/70' },
-}
 
 export default function ProveedorToasts({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([])
@@ -45,36 +41,31 @@ export default function ProveedorToasts({ children }: { children: ReactNode }) {
       {createPortal(
         <div
           aria-live="polite"
-          className="pointer-events-none fixed z-[60] bottom-4 inset-x-4 sm:inset-x-auto sm:right-5 sm:bottom-5 flex flex-col items-center sm:items-end gap-2"
+          className="pointer-events-none fixed z-[60] bottom-[calc(5.5rem+env(safe-area-inset-bottom,0px))] sm:bottom-5 inset-x-4 flex flex-col items-center gap-2"
         >
-          {toasts.map((t) => {
-            const estilo = estilos[t.tipo]
-            return (
-              <div
-                key={t.id}
-                role="status"
-                className={`pointer-events-auto relative overflow-hidden w-full sm:w-80 max-w-sm vidrio border border-borde rounded-tarjeta shadow-nivel-3 flex items-center gap-3 pl-3 pr-1.5 py-2.5 ${t.saliendo ? 'animate-toast-salir' : 'animate-toast'}`}
+          {toasts.map((t) => (
+            <div
+              key={t.id}
+              role="status"
+              data-saliendo={t.saliendo}
+              className="toast pointer-events-auto max-w-md bg-corteza text-tarjeta rounded-hoja flex items-center gap-3 pl-4 pr-1.5 py-1.5 [--trazo-hoja:var(--color-corteza)]"
+            >
+              {t.tipo === 'exito' ? (
+                <SimboloEstado estado="lista" tamano={20} className="text-brote" />
+              ) : (
+                <Icono icono={Info} className="text-polen" />
+              )}
+              <p className="flex-1 min-w-0 font-medium">{t.texto}</p>
+              <button
+                type="button"
+                onClick={() => quitar(t.id)}
+                aria-label="Cerrar mensaje"
+                className="presionable w-9 h-9 shrink-0 flex items-center justify-center rounded-full hover:bg-corteza-clara focus-visible:outline-tarjeta"
               >
-                <span className={`w-7 h-7 shrink-0 rounded-full flex items-center justify-center ${estilo.color}`}>
-                  <Icono icono={estilo.icono} />
-                </span>
-                <p className="flex-1 min-w-0 text-sm font-medium text-texto">{t.texto}</p>
-                <button
-                  type="button"
-                  onClick={() => quitar(t.id)}
-                  aria-label="Cerrar mensaje"
-                  className="w-7 h-7 shrink-0 flex items-center justify-center rounded-control text-pendiente hover:text-texto hover:bg-elevada transition cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-acento"
-                >
-                  <Icono icono={X} tamano="chico" />
-                </button>
-                <span
-                  aria-hidden="true"
-                  className={`toast-tiempo absolute left-0 bottom-0 h-0.5 w-full ${estilo.barra}`}
-                  style={{ animationDuration: `${DURACION}ms` }}
-                />
-              </div>
-            )
-          })}
+                <Icono icono={X} />
+              </button>
+            </div>
+          ))}
         </div>,
         document.body,
       )}

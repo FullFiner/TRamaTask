@@ -1,62 +1,35 @@
-import { useId } from 'react'
+import { trazoHoja } from '../lib/ramas'
 
 type Props = {
   bajoEncabezado?: boolean
 }
 
-export function NodosCargando({ tamano = 56 }: { tamano?: number }) {
-  const id = useId()
-  const degradado = `cargando-${id}`
+const HOJAS = [
+  { x: 24, y: 44, giro: 205, color: 'fill-savia', retraso: 160 },
+  { x: 24, y: 33, giro: -28, color: 'fill-acento-vivo', retraso: 300 },
+  { x: 23.4, y: 22, giro: 208, color: 'fill-polen', retraso: 440 },
+  { x: 24, y: 15, giro: -72, color: 'fill-savia', retraso: 560 },
+]
 
+export function BroteCargando({ tamano = 72 }: { tamano?: number }) {
   return (
-    <svg
-      width={tamano}
-      height={tamano}
-      viewBox="0 0 32 32"
-      fill="none"
-      aria-hidden="true"
-      className="drop-shadow-[0_0_12px_color-mix(in_srgb,var(--color-acento)_45%,transparent)]"
-    >
-      <defs>
-        <linearGradient id={degradado} x1="4" y1="6" x2="28" y2="26" gradientUnits="userSpaceOnUse">
-          <stop offset="0" style={{ stopColor: 'var(--color-acento)' }} />
-          <stop offset="1" style={{ stopColor: 'var(--color-violeta)' }} />
-        </linearGradient>
-      </defs>
-      <g stroke={`url(#${degradado})`} strokeWidth="2.4" strokeLinecap="round">
-        <path d="M6 8 C11 8 12.5 12 16 12" pathLength={1} className="cargando-linea" />
-        <path
-          d="M26 8 C21 8 19.5 12 16 12"
-          pathLength={1}
-          className="cargando-linea"
-          style={{ animationDelay: '150ms' }}
-        />
-        <path d="M16 12 V24" pathLength={1} className="cargando-linea" style={{ animationDelay: '300ms' }} />
-      </g>
-      <circle
-        cx="6"
-        cy="8"
-        r="3.8"
-        className="cargando-nodo"
-        style={{ fill: 'var(--color-acento)', stroke: 'var(--color-fondo)' }}
-        strokeWidth="1.6"
+    <svg width={tamano} height={tamano} viewBox="0 0 48 60" fill="none" aria-hidden="true">
+      <path
+        d="M24 58 C26 44 22 30 24 14"
+        pathLength={1}
+        strokeWidth="3.4"
+        strokeLinecap="round"
+        className="carga-tallo stroke-corteza"
       />
-      <circle
-        cx="26"
-        cy="8"
-        r="3.8"
-        className="cargando-nodo"
-        style={{ fill: 'var(--color-violeta)', stroke: 'var(--color-fondo)', animationDelay: '150ms' }}
-        strokeWidth="1.6"
-      />
-      <circle
-        cx="16"
-        cy="25"
-        r="4.2"
-        className="cargando-nodo"
-        style={{ fill: 'var(--color-lista)', stroke: 'var(--color-fondo)', animationDelay: '300ms' }}
-        strokeWidth="1.6"
-      />
+      {HOJAS.map((h) => (
+        <g key={h.retraso} transform={`translate(${h.x} ${h.y}) rotate(${h.giro})`}>
+          <path
+            d={trazoHoja(18, 11)}
+            className={`carga-hoja ${h.color}`}
+            style={{ transformOrigin: 'left center', animationDelay: `${h.retraso}ms` }}
+          />
+        </g>
+      ))}
     </svg>
   )
 }
@@ -66,10 +39,10 @@ export default function Cargando({ bajoEncabezado = false }: Props) {
     <main
       role="status"
       aria-live="polite"
-      className={`${bajoEncabezado ? 'h-[calc(100dvh-var(--alto-encabezado))]' : 'min-h-dvh'} flex flex-col items-center justify-center gap-4 animate-fundido`}
+      className={`${bajoEncabezado ? 'h-[calc(100dvh-var(--alto-encabezado))]' : 'min-h-dvh'} flex flex-col items-center justify-center gap-3 animate-fundido`}
     >
-      <NodosCargando />
-      <span className="text-sm text-pendiente">Cargando</span>
+      <BroteCargando />
+      <span className="font-medium">Cargando</span>
     </main>
   )
 }

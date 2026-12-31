@@ -12,6 +12,7 @@ dist-ssr
 
 CLAUDE.md
 docs/DISENO.md
+docs/privado/
 
 .vscode/*
 !.vscode/extensions.json

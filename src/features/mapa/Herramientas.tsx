@@ -12,13 +12,13 @@ type Props = {
 
 function Herramienta({ icono, texto, alHacerClic, deshabilitado = false }: { icono: LucideIcon; texto: string; alHacerClic: () => void; deshabilitado?: boolean }) {
   return (
-    <Tooltip texto={texto}>
+    <Tooltip texto={texto} lado="derecha">
       <button
         type="button"
         onClick={alHacerClic}
         disabled={deshabilitado}
         aria-label={texto}
-        className="w-8 h-8 flex items-center justify-center rounded-md text-pendiente hover:text-texto hover:bg-elevada transition cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-acento disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+        className="presionable w-10 h-10 flex items-center justify-center rounded-full enabled:hover:bg-corteza enabled:hover:text-tarjeta disabled:opacity-35 disabled:cursor-not-allowed"
       >
         <Icono icono={icono} />
       </button>
@@ -27,7 +27,7 @@ function Herramienta({ icono, texto, alHacerClic, deshabilitado = false }: { ico
 }
 
 function Separador() {
-  return <span aria-hidden="true" className="w-px h-5 bg-borde mx-0.5" />
+  return <span aria-hidden="true" className="bg-borde w-0.5 h-5 sm:w-5 sm:h-0.5" />
 }
 
 export default function Herramientas({ alEncuadrar, alPlegarTodo, alDesplegarTodo, hayRamas }: Props) {
@@ -35,14 +35,14 @@ export default function Herramientas({ alEncuadrar, alPlegarTodo, alDesplegarTod
   const { zoom } = useViewport()
 
   return (
-    <div role="toolbar" aria-label="Herramientas del mapa" className="pointer-events-auto vidrio border border-borde rounded-tarjeta shadow-nivel-2 p-1 flex items-center gap-0.5">
+    <div role="toolbar" aria-label="Herramientas del mapa" className="pointer-events-auto bg-tarjeta rounded-full shadow-flotante p-1 flex sm:flex-col items-center gap-0.5">
       <Herramienta icono={ZoomOut} texto="Alejar" alHacerClic={() => zoomOut({ duration: 200 })} />
-      <Tooltip texto="Tamaño real">
+      <Tooltip texto="Tamaño real" lado="derecha">
         <button
           type="button"
           onClick={() => zoomTo(1, { duration: 250 })}
           aria-label={`Zoom ${Math.round(zoom * 100)}%, volver al tamaño real`}
-          className="w-12 h-8 rounded-md text-xs font-medium text-pendiente tabular-nums hover:text-texto hover:bg-elevada transition cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-acento"
+          className="presionable w-11 h-9 rounded-full text-xs font-bold tabular-nums hover:bg-corteza hover:text-tarjeta"
         >
           {Math.round(zoom * 100)}%
         </button>

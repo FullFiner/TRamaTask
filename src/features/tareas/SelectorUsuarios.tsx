@@ -16,7 +16,7 @@ export default function SelectorUsuarios({ opciones, elegidos, alCambiar, etique
   }
 
   return (
-    <ul className="flex flex-col gap-1 max-h-48 overflow-y-auto p-0.5 -m-0.5">
+    <ul className="flex flex-col gap-1 max-h-56 overflow-y-auto p-1 -m-1">
       {opciones.map((u) => {
         const marcado = elegidos.includes(u.id)
         return (
@@ -24,15 +24,16 @@ export default function SelectorUsuarios({ opciones, elegidos, alCambiar, etique
             <button
               type="button"
               onClick={() => alternar(u.id)}
-              className={`w-full flex items-center gap-3 rounded-control px-2 py-1.5 text-left border transition cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-acento ${marcado ? 'border-acento/60 bg-acento/10' : 'border-transparent hover:bg-elevada/60'}`}
+              aria-pressed={marcado}
+              className={`presionable w-full flex items-center gap-3 rounded-full pl-1.5 pr-2.5 py-1.5 text-left ${marcado ? 'bg-savia-clara' : 'hover:bg-elevada'}`}
             >
               <Avatar usuario={u} />
-              <span className="text-sm flex-1 truncate">{u.nombre_visible}</span>
-              {etiquetas?.get(u.id) && <span className="text-xs text-pendiente">{etiquetas.get(u.id)}</span>}
+              <span className="font-medium flex-1 truncate">{u.nombre_visible}</span>
+              {etiquetas?.get(u.id) && <span className="text-sm text-pendiente">{etiquetas.get(u.id)}</span>}
               <span
-                className={`w-5 h-5 rounded-md border flex items-center justify-center transition ${marcado ? 'bg-acento border-acento text-fondo' : 'border-borde'}`}
+                className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors duration-150 ${marcado ? 'bg-savia border-savia text-tarjeta' : 'border-borde-fuerte'}`}
               >
-                {marcado && <Icono icono={Check} tamano="chico" className="stroke-[2.5]" />}
+                {marcado && <Icono icono={Check} tamano="chico" />}
               </span>
             </button>
           </li>

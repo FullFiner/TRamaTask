@@ -10,10 +10,10 @@ type Props = {
   ref?: Ref<HTMLInputElement>
 }
 
-export default function Buscador({ valor, alCambiar, marcador = 'Buscar proyectos…', atajo = false, ref }: Props) {
+export default function Buscador({ valor, alCambiar, marcador = 'Buscar proyectos', atajo = false, ref }: Props) {
   return (
     <div className="relative flex items-center group/buscar">
-      <span className="absolute left-3 pointer-events-none text-pendiente transition-colors group-focus-within/buscar:text-acento">
+      <span className="absolute left-3.5 pointer-events-none">
         <Icono icono={Search} />
       </span>
       <input
@@ -29,20 +29,20 @@ export default function Buscador({ valor, alCambiar, marcador = 'Buscar proyecto
         }}
         placeholder={marcador}
         aria-label={marcador}
-        className="w-full h-9 pl-9 pr-9 rounded-control bg-fondo/60 border border-borde text-base sm:text-sm text-texto placeholder:text-pendiente/70 outline-none transition hover:border-borde-fuerte focus:border-acento focus:bg-fondo focus:ring-4 focus:ring-acento/15 [&::-webkit-search-cancel-button]:hidden"
+        className="w-full h-11 pl-10 pr-10 rounded-full bg-tarjeta border-[1.5px] border-transparent text-base placeholder:text-pendiente outline-none focus-visible:outline-none transition-colors hover:border-borde-fuerte focus:border-texto [&::-webkit-search-cancel-button]:hidden"
       />
       {valor ? (
         <button
           type="button"
           onClick={() => alCambiar('')}
           aria-label="Limpiar búsqueda"
-          className="absolute right-1.5 w-6 h-6 flex items-center justify-center rounded-md text-pendiente hover:text-texto hover:bg-elevada transition cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-acento"
+          className="presionable absolute right-1.5 w-8 h-8 flex items-center justify-center rounded-full hover:bg-texto hover:text-tarjeta"
         >
-          <Icono icono={X} tamano="chico" />
+          <Icono icono={X} />
         </button>
       ) : (
         atajo && (
-          <kbd className="absolute right-2 pointer-events-none rounded border border-borde bg-elevada/60 px-1.5 text-[11px] font-sans text-pendiente group-focus-within/buscar:opacity-0 transition-opacity">
+          <kbd className="hidden sm:block absolute right-3 pointer-events-none rounded-md bg-elevada px-2 text-sm font-sans text-pendiente group-focus-within/buscar:opacity-0">
             /
           </kbd>
         )

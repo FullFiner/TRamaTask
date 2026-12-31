@@ -28,20 +28,24 @@ export default function Login() {
   }
 
   return (
-    <TarjetaAuth titulo="Hola de nuevo" subtitulo={vieneDeInvitacion ? "Inicia sesión para aceptar la invitación" : "Inicia sesión para ver tus proyectos"}>
+    <TarjetaAuth
+      titulo="Hola de nuevo"
+      subtitulo={vieneDeInvitacion ? 'Inicia sesión para aceptar la invitación.' : 'Inicia sesión para ver tus proyectos.'}
+      brotes={(correo.trim() ? 2 : 0) + (clave ? 3 : 0)}
+    >
       <form onSubmit={enviar} className="flex flex-col gap-4">
         <Campo etiqueta="Correo" tipo="email" icono={Mail} valor={correo} alCambiar={setCorreo} autoComplete="email" />
         <Campo etiqueta="Contraseña" tipo="password" icono={LockKeyhole} valor={clave} alCambiar={setClave} autoComplete="current-password" />
         {error && <Aviso tipo="error" texto={error} />}
         <div className="mt-2">
-          <Boton tipo="submit" cargando={enviando}>
+          <Boton tipo="submit" tamano="grande" cargando={enviando}>
             {enviando ? 'Entrando...' : 'Entrar'}
           </Boton>
         </div>
       </form>
-      <p className="text-sm text-center text-pendiente mt-6">
+      <p className="mt-7">
         ¿No tienes cuenta?{' '}
-        <Link to="/registro" state={location.state} className="text-acento hover:underline">
+        <Link to="/registro" state={location.state} className="enlace">
           Regístrate
         </Link>
       </p>

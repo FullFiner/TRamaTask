@@ -1,77 +1,80 @@
 @import "tailwindcss";
 
 @theme {
-  --color-fondo: #0B1020;
-  --color-tarjeta: #141B31;
-  --color-elevada: #1A2240;
-  --color-borde: #26304D;
-  --color-borde-fuerte: #34416A;
-  --color-texto: #E8ECF8;
-  --color-acento: #6C8CFF;
-  --color-violeta: #9B7BFF;
-  --color-pendiente: #8B97AA;
-  --color-revision: #F2B84B;
-  --color-lista: #4FD1A5;
-  --color-peligro: #F87171;
+  --color-fondo: #DBEBD1;
+  --color-tarjeta: #FBFEF8;
+  --color-elevada: #EAF3E3;
+  --color-borde: #C5D8BB;
+  --color-borde-fuerte: #6F8C72;
+  --color-texto: #1B2044;
+  --color-acento: #BE1668;
+  --color-acento-vivo: #E0307F;
+  --color-pendiente: #4B5276;
+  --color-revision: #744A00;
+  --color-lista: #17703F;
+  --color-peligro: #A83208;
+  --color-polen: #FFC93C;
+  --color-polen-claro: #FFE9A6;
+  --color-savia: #1B7A4B;
+  --color-savia-clara: #CBE9C9;
+  --color-brote: #7BD69B;
+  --color-corteza: #1B2044;
+  --color-corteza-clara: #3A4178;
+  --color-chinita: #E5432A;
 
-  --font-sans: 'Inter Variable', system-ui, sans-serif;
-  --font-titulo: 'Bricolage Grotesque Variable', 'Inter Variable', system-ui, sans-serif;
+  --font-sans: 'Asap Variable', system-ui, sans-serif;
+  --font-titulo: 'Sansita Swashed Variable', 'Asap Variable', system-ui, sans-serif;
 
-  --text-xs: 0.75rem;
-  --text-xs--line-height: 1rem;
-  --text-sm: 0.875rem;
-  --text-sm--line-height: 1.25rem;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.125rem;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.375rem;
   --text-base: 1rem;
   --text-base--line-height: 1.5rem;
-  --text-xl: 1.25rem;
+  --text-lg: 1.1875rem;
+  --text-lg--line-height: 1.5rem;
+  --text-xl: 1.4375rem;
   --text-xl--line-height: 1.75rem;
-  --text-2xl: 1.5rem;
-  --text-2xl--line-height: 2rem;
-  --text-3xl: 2rem;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 2.0625rem;
+  --text-3xl: 2.25rem;
   --text-3xl--line-height: 2.5rem;
+  --text-4xl: 3rem;
+  --text-4xl--line-height: 3.125rem;
 
-  --radius-control: 8px;
-  --radius-tarjeta: 14px;
-  --radius-panel: 20px;
+  --radius-control: 10px;
+  --radius-panel: 24px;
+  --radius-hoja: 18px 5px 18px 5px;
+  --radius-hoja-der: 38px 10px 38px 10px;
+  --radius-hoja-izq: 10px 38px 10px 38px;
 
-  --shadow-nivel-1: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 1px 2px rgb(0 0 0 / 0.3);
-  --shadow-nivel-2: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 4px 12px -2px rgb(0 0 0 / 0.45), 0 2px 4px rgb(0 0 0 / 0.2);
-  --shadow-nivel-3: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 24px 48px -12px rgb(0 0 0 / 0.65), 0 8px 16px rgb(0 0 0 / 0.3);
-  --shadow-brillo: inset 0 1px 0 rgb(255 255 255 / 0.25), 0 8px 24px -6px color-mix(in srgb, var(--color-acento) 65%, transparent);
-  --shadow-brillo-peligro: inset 0 1px 0 rgb(255 255 255 / 0.25), 0 8px 24px -6px color-mix(in srgb, var(--color-peligro) 55%, transparent);
+  --shadow-flotante: 0 10px 30px -12px rgb(27 32 68 / 0.38);
+  --shadow-panel: 0 24px 60px -20px rgb(27 32 68 / 0.5);
 
-  --ease-suave: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-suave: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-mover: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-hoja: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-rebote: cubic-bezier(0.34, 1.56, 0.64, 1);
 
-  --animate-entrar: entrar 220ms var(--ease-suave);
-  --animate-nodo: nodo-entrar 650ms var(--ease-rebote) both;
-  --animate-linea: linea-entrar 700ms var(--ease-suave) both;
-  --animate-respirar: respirar 4s ease-in-out infinite;
-  --animate-panel: panel-entrar 250ms var(--ease-suave);
-  --animate-hoja: hoja-entrar 250ms var(--ease-suave);
-  --animate-aparecer: aparecer 200ms var(--ease-suave);
-  --animate-fundido: fundido 200ms ease-out;
-  --animate-modal: modal-entrar 220ms var(--ease-suave);
-  --animate-toast: toast-entrar 250ms var(--ease-rebote);
-  --animate-toast-salir: toast-salir 200ms var(--ease-suave) forwards;
+  --animate-entrar: entrar 180ms var(--ease-suave);
+  --animate-panel: panel-entrar 320ms var(--ease-hoja);
+  --animate-hoja: hoja-entrar 380ms var(--ease-hoja);
+  --animate-fundido: fundido 200ms var(--ease-suave);
+  --animate-modal: modal-entrar 240ms var(--ease-suave);
+  --animate-brotar: brotar 420ms var(--ease-suave) both;
+  --animate-rama: rama-crece 900ms var(--ease-suave) both;
+  --animate-mecer: mecer 1500ms var(--ease-suave) both;
 
   @keyframes panel-entrar {
     from {
       opacity: 0;
-      transform: translateX(32px);
+      transform: translateX(40px);
     }
   }
 
   @keyframes hoja-entrar {
     from {
       transform: translateY(100%);
-    }
-  }
-
-  @keyframes aparecer {
-    from {
-      opacity: 0;
-      transform: translateY(4px);
     }
   }
 
@@ -84,79 +87,74 @@
   @keyframes modal-entrar {
     from {
       opacity: 0;
-      transform: translateY(8px) scale(0.95);
-    }
-  }
-
-  @keyframes toast-entrar {
-    from {
-      opacity: 0;
-      transform: translateY(16px) scale(0.94);
-    }
-  }
-
-  @keyframes toast-salir {
-    to {
-      opacity: 0;
-      transform: translateX(24px) scale(0.96);
-    }
-  }
-
-  @keyframes respirar {
-    0%,
-    100% {
-      box-shadow: var(--shadow-nivel-3), 0 0 28px -6px color-mix(in srgb, var(--color-acento) 40%, transparent);
-    }
-    50% {
-      box-shadow: var(--shadow-nivel-3), 0 0 48px -2px color-mix(in srgb, var(--color-acento) 55%, transparent);
-    }
-  }
-
-  @keyframes nodo-entrar {
-    from {
-      opacity: 0;
-      transform: scale(0.6);
-    }
-  }
-
-  @keyframes linea-entrar {
-    from {
-      opacity: 0;
+      transform: scale(0.96);
     }
   }
 
   @keyframes entrar {
     from {
       opacity: 0;
-      transform: translateY(-6px) scale(0.97);
+      transform: scale(0.95);
+    }
+  }
+
+  @keyframes brotar {
+    from {
+      opacity: 0;
+      transform: scale(0.7);
+    }
+  }
+
+  @keyframes rama-crece {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes mecer {
+    0% {
+      opacity: 0;
+      transform: rotate(-7deg);
+    }
+    15% {
+      opacity: 1;
+    }
+    35% {
+      transform: rotate(3.5deg);
+    }
+    60% {
+      transform: rotate(-1.6deg);
+    }
+    82% {
+      transform: rotate(0.6deg);
+    }
+    100% {
+      transform: rotate(0deg);
     }
   }
 }
 
 @utility sticker {
   --grosor: var(--grosor-sticker, 2px);
-  filter: drop-shadow(var(--grosor) 0 0 var(--color-texto)) drop-shadow(calc(var(--grosor) * -1) 0 0 var(--color-texto))
-    drop-shadow(0 var(--grosor) 0 var(--color-texto)) drop-shadow(0 calc(var(--grosor) * -1) 0 var(--color-texto))
-    drop-shadow(0 3px 6px rgb(0 0 0 / 0.35));
-}
-
-@utility vidrio {
-  background-color: color-mix(in srgb, var(--color-tarjeta) 72%, transparent);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
-  backdrop-filter: blur(16px) saturate(140%);
+  filter: drop-shadow(var(--grosor) 0 0 var(--color-tarjeta)) drop-shadow(calc(var(--grosor) * -1) 0 0 var(--color-tarjeta))
+    drop-shadow(0 var(--grosor) 0 var(--color-tarjeta)) drop-shadow(0 calc(var(--grosor) * -1) 0 var(--color-tarjeta));
 }
 
 @layer base {
   :root {
-    --alto-encabezado: 3rem;
-    color-scheme: dark;
-    scrollbar-color: var(--color-borde-fuerte) transparent;
+    --alto-encabezado: calc(3.75rem + env(safe-area-inset-top, 0px));
+    color-scheme: light;
     -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
 
   @media (min-width: 40rem) {
     :root {
-      --alto-encabezado: 3.5rem;
+      --alto-encabezado: calc(4.5rem + env(safe-area-inset-top, 0px));
     }
   }
 
@@ -165,30 +163,25 @@
     scrollbar-color: var(--color-borde-fuerte) transparent;
   }
 
-  ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-  }
-
-  ::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  ::-webkit-scrollbar-thumb {
-    background-color: var(--color-borde-fuerte);
-    border: 2px solid transparent;
-    border-radius: 9999px;
-    background-clip: padding-box;
-  }
-
   ::selection {
-    background-color: color-mix(in srgb, var(--color-acento) 38%, transparent);
+    background-color: var(--color-polen);
     color: var(--color-texto);
   }
 
   body {
     @apply bg-fondo text-texto antialiased;
-    font-feature-settings: 'cv11', 'ss03';
+    padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+  }
+
+  a,
+  button,
+  [role='button'] {
+    touch-action: manipulation;
+  }
+
+  button {
+    user-select: none;
+    -webkit-user-select: none;
   }
 
   button:not(:disabled),
@@ -200,67 +193,114 @@
   }
 
   :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-    outline: 2px solid var(--color-acento);
+    outline: 2.5px solid var(--color-texto);
     outline-offset: 2px;
   }
 
   h1,
-  h2,
-  h3 {
+  h2 {
     font-family: var(--font-titulo);
-    letter-spacing: -0.01em;
+    text-wrap: balance;
   }
 }
 
 @layer components {
+  .presionable {
+    transition:
+      transform 160ms var(--ease-suave),
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease,
+      opacity 150ms ease;
+  }
+
+  .presionable:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  .enlace {
+    color: var(--color-acento);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+    border-radius: 4px;
+    transition: color 150ms ease;
+  }
+
+  .enlace:disabled {
+    opacity: 0.55;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .enlace:hover:not(:disabled) {
+      color: var(--color-texto);
+    }
+  }
+
   .esqueleto {
-    position: relative;
-    overflow: hidden;
-    background-color: color-mix(in srgb, var(--color-elevada) 75%, transparent);
+    background-color: var(--color-borde);
+    animation: latido 1.5s ease-in-out infinite alternate;
   }
 
-  .esqueleto::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    transform: translateX(-100%);
-    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-texto) 7%, transparent), transparent);
-    animation: barrido 1.6s ease-in-out infinite;
-  }
-}
-
-@keyframes barrido {
-  to {
-    transform: translateX(100%);
-  }
-}
-
-@layer components {
-  .cargando-linea {
-    stroke-dasharray: 1;
-    animation: cargando-trazo 1.8s var(--ease-suave) infinite;
-  }
-
-  .cargando-nodo {
+  .hoja-viva {
     transform-box: fill-box;
-    transform-origin: center;
-    animation: cargando-pulso 1.8s var(--ease-suave) infinite;
+    transition: transform 500ms var(--ease-suave);
   }
 
-  .toast-tiempo {
-    transform-origin: left;
-    animation: toast-tiempo linear forwards;
+  @media (hover: hover) and (pointer: fine) {
+    .hoja-viva:hover {
+      transform: rotate(var(--giro-hoja, 5deg));
+      transition-duration: 180ms;
+    }
+  }
+
+  .carga-tallo {
+    stroke-dasharray: 1;
+    animation: carga-tallo 1.8s var(--ease-suave) infinite;
+  }
+
+  .carga-hoja {
+    transform-box: fill-box;
+    animation: carga-hoja 1.8s var(--ease-suave) infinite both;
+  }
+
+  .toast {
+    transition:
+      transform 300ms ease,
+      opacity 300ms ease;
+  }
+
+  @starting-style {
+    .toast {
+      opacity: 0;
+      transform: translateY(100%);
+    }
+  }
+
+  .toast[data-saliendo='true'] {
+    opacity: 0;
+    transform: translateY(60%);
+    transition-duration: 200ms;
   }
 }
 
-@keyframes cargando-trazo {
-  0%,
-  15% {
+@keyframes latido {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 0.9;
+  }
+}
+
+@keyframes carga-tallo {
+  0% {
     stroke-dashoffset: 1;
     opacity: 1;
   }
-  50%,
-  82% {
+  45%,
+  85% {
     stroke-dashoffset: 0;
     opacity: 1;
   }
@@ -270,25 +310,20 @@
   }
 }
 
-@keyframes cargando-pulso {
-  0%,
-  100% {
-    transform: scale(0.7);
-    opacity: 0.45;
+@keyframes carga-hoja {
+  0% {
+    transform: scale(0.5);
+    opacity: 0;
   }
-  30% {
-    transform: scale(1.12);
-    opacity: 1;
-  }
-  55% {
+  35%,
+  70% {
     transform: scale(1);
     opacity: 1;
   }
-}
-
-@keyframes toast-tiempo {
-  to {
-    transform: scaleX(0);
+  85%,
+  100% {
+    transform: scale(1);
+    opacity: 0;
   }
 }
 
@@ -297,8 +332,27 @@
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-property: opacity, color, background-color, border-color, visibility !important;
     scroll-behavior: auto !important;
+  }
+
+  .animate-entrar,
+  .animate-panel,
+  .animate-hoja,
+  .animate-modal,
+  .animate-brotar,
+  .animate-mecer {
+    animation: fundido 180ms ease !important;
+  }
+
+  .carga-tallo,
+  .carga-hoja {
+    animation: none !important;
+  }
+
+  .hoja-viva:hover {
+    transform: none;
   }
 }

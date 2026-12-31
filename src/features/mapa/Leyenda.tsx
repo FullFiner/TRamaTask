@@ -1,17 +1,11 @@
 import { useState } from 'react'
 import { Eye, EyeOff } from 'lucide-react'
 import Icono from '../../components/Icono'
+import SimboloEstado from '../../components/SimboloEstado'
 import Tooltip from '../../components/Tooltip'
 import { ESTADOS, nombreEstado } from '../tareas/estados'
-import type { EstadoTarea } from '../../types/db'
 
 const CLAVE = 'tramatask:leyenda'
-
-const puntos: Record<EstadoTarea, string> = {
-  pendiente: 'bg-pendiente',
-  en_revision: 'bg-revision',
-  lista: 'bg-lista',
-}
 
 function leer() {
   try {
@@ -31,23 +25,23 @@ export default function Leyenda() {
   }
 
   return (
-    <div className="pointer-events-auto vidrio border border-borde rounded-control shadow-nivel-1 flex items-center gap-3 h-9 pl-3 pr-1">
+    <div className="pointer-events-auto bg-tarjeta rounded-full shadow-flotante flex items-center gap-4 h-11 pl-5 pr-1.5">
       {visible &&
         ESTADOS.map((estado) => (
-          <span key={estado} className="flex items-center gap-1.5 text-xs text-pendiente whitespace-nowrap">
-            <span className={`w-2 h-2 rounded-full ${puntos[estado]}`} />
+          <span key={estado} className="flex items-center gap-1.5 text-sm font-semibold whitespace-nowrap">
+            <SimboloEstado estado={estado} className={estado === 'lista' ? 'text-savia' : ''} />
             {nombreEstado[estado]}
           </span>
         ))}
-      {!visible && <span className="text-xs text-pendiente">Leyenda</span>}
+      {!visible && <span className="text-sm font-semibold">Leyenda</span>}
       <Tooltip texto={visible ? 'Ocultar leyenda' : 'Mostrar leyenda'}>
         <button
           type="button"
           onClick={alternar}
           aria-label={visible ? 'Ocultar leyenda' : 'Mostrar leyenda'}
-          className="w-7 h-7 flex items-center justify-center rounded-md text-pendiente hover:text-texto hover:bg-elevada transition cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-acento"
+          className="presionable w-8 h-8 flex items-center justify-center rounded-full hover:bg-corteza hover:text-tarjeta"
         >
-          <Icono icono={visible ? EyeOff : Eye} tamano="chico" />
+          <Icono icono={visible ? EyeOff : Eye} />
         </button>
       </Tooltip>
     </div>

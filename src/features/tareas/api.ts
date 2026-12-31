@@ -1,5 +1,20 @@
 import { supabase } from '../../lib/supabase'
-import type { Avance, DestinoRevision, EstadoTarea, Tarea, TareaConEncargados } from '../../types/db'
+import type { Avance, DestinoRevision, EstadoTarea, Tarea, TareaConEncargados, UsuarioResumen } from '../../types/db'
+
+type ConUsuarios = { encargados: { usuario: UsuarioBreve | null }[] }
+
+type FilaPropia = {
+  tarea: Pick<Tarea, 'id' | 'padre_id' | 'titulo' | 'estado' | 'fecha_limite'> &
+    ConUsuarios & { proyecto: { id: string; nombre: string } | null }
+}
+
+type UsuarioBreve = Pick<UsuarioResumen, 'id' | 'nombre_visible' | 'foto_url'>
+
+export type TareaPropia = Omit<FilaPropia['tarea'], 'encargados' | 'proyecto'> & {
+  proyecto: { id: string; nombre: string }
+  madre: string | null
+  encargados: UsuarioBreve[]
+}
 
 type FilaTarea = Tarea & { encargados: { usuario_id: string }[]; revisores: { usuario_id: string }[] }
 
@@ -123,4 +138,44 @@ export async function quitarEncargado(idTarea: string, idUsuario: string) {
     .eq('tarea_id', idTarea)
     .eq('usuario_id', idUsuario)
   if (error) throw error
+}
+
+const CAMPOS_PROPIAS =
+  'tarea:tareas!inner(id, padre_id, titulo, estado, fecha_limite, proyecto:proyectos(id, nombre), encargados(usuario:usuarios(id, nombre_visible, foto_url)))'
+
+export async function listarMisTareas(idUsuario: string) {
+  const [asignadas, pedidas] = await Promise.all([
+    supabase.from('encargados').select(CAMPOS_PROPIAS).eq('usuario_id', idUsuario).neq('tarea.estado', 'lista'),
+    supabase.from('revisores').select(CAMPOS_PROPIAS).eq('usuario_id', idUsuario).eq('tarea.estado', 'en_revision'),
+  ])
+  if (asignadas.error) throw asignadas.error
+  if (pedidas.error) throw pedidas.error
+  const filasAsignadas = (asignadas.data ?? []) as unknown as FilaPropia[]
+  const filasPedidas = (pedidas.data ?? []) as unknown as FilaPropia[]
+
+  const idsMadres = [
+    ...new Set([...filasAsignadas, ...filasPedidas].map((f) => f.tarea.padre_id).filter((id) => id !== null)),
+  ]
+  const madres = new Map<string, string>()
+  if (idsMadres.length > 0) {
+    const { data, error } = await supabase.from('tareas').select('id, titulo').in('id', idsMadres)
+    if (error) throw error
+    for (const m of (data ?? []) as Pick<Tarea, 'id' | 'titulo'>[]) madres.set(m.id, m.titulo)
+  }
+
+  const completar = (filas: FilaPropia[]) =>
+    filas.flatMap(({ tarea }): TareaPropia[] => {
+      const { proyecto, encargados, ...resto } = tarea
+      if (!proyecto) return []
+      return [
+        {
+          ...resto,
+          proyecto,
+          madre: tarea.padre_id ? (madres.get(tarea.padre_id) ?? null) : null,
+          encargados: encargados.map((e) => e.usuario).filter((u) => u !== null),
+        },
+      ]
+    })
+
+  return { mias: completar(filasAsignadas), porRevisar: completar(filasPedidas) }
 }

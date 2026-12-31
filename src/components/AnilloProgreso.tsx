@@ -11,21 +11,21 @@ export default function AnilloProgreso({ porcentaje, tamano, grosor, children }:
   const radio = (tamano - grosor) / 2
   const vuelta = 2 * Math.PI * radio
   const avance = Math.max(0, Math.min(100, porcentaje)) / 100
+  const medio = tamano / 2
 
   return (
     <span className="relative inline-flex items-center justify-center shrink-0" style={{ width: tamano, height: tamano }}>
       <svg width={tamano} height={tamano} viewBox={`0 0 ${tamano} ${tamano}`} aria-hidden="true" className="-rotate-90">
-        <circle cx={tamano / 2} cy={tamano / 2} r={radio} fill="none" strokeWidth={grosor} style={{ stroke: 'var(--color-borde)' }} />
+        <circle cx={medio} cy={medio} r={radio} fill="none" strokeWidth={grosor} className="stroke-borde" />
         <circle
-          cx={tamano / 2}
-          cy={tamano / 2}
+          cx={medio}
+          cy={medio}
           r={radio}
           fill="none"
           strokeWidth={grosor}
           strokeLinecap="round"
           strokeDasharray={`${vuelta * avance} ${vuelta}`}
-          className="transition-[stroke-dasharray] duration-700 ease-suave"
-          style={{ stroke: 'var(--color-lista)' }}
+          className="stroke-savia transition-[stroke-dasharray] duration-500 ease-suave"
           opacity={avance === 0 ? 0 : 1}
         />
       </svg>

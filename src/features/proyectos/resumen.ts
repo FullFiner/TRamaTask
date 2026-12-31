@@ -1,13 +1,8 @@
-import { formatearFecha, hoy } from '../../lib/fechas'
+import { diasEntre, formatearFecha, hoy } from '../../lib/fechas'
+import { porcentaje } from '../../lib/porcentaje'
 import type { MiProyecto, TareaDeTarjeta } from '../../types/db'
 
-const DIA_MS = 24 * 60 * 60 * 1000
-
-function diasEntre(desde: string, hasta: string) {
-  return Math.round((Date.parse(`${hasta}T00:00:00Z`) - Date.parse(`${desde}T00:00:00Z`)) / DIA_MS)
-}
-
-export function progreso(tareas: TareaDeTarjeta[]) {
+export function progreso(tareas: Pick<TareaDeTarjeta, 'id' | 'padre_id' | 'estado'>[]) {
   const conHijos = new Set(tareas.map((t) => t.padre_id).filter(Boolean))
   const finales = tareas.filter((t) => !conHijos.has(t.id))
   const total = finales.length
@@ -17,7 +12,7 @@ export function progreso(tareas: TareaDeTarjeta[]) {
     total,
     listas,
     enRevision,
-    porcentaje: total === 0 ? 0 : Math.round((listas / total) * 100),
+    porcentaje: porcentaje(listas, total),
   }
 }
 

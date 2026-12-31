@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react'
 import Icono from './Icono'
-import Tooltip from './Tooltip'
+import Tooltip, { type LadoTooltip } from './Tooltip'
 
 type Props = {
   icono: LucideIcon
@@ -8,18 +8,18 @@ type Props = {
   alHacerClic: () => void
   variante?: 'normal' | 'peligro'
   tamano?: 'chico' | 'normal'
-  lado?: 'arriba' | 'abajo'
+  lado?: LadoTooltip
   deshabilitado?: boolean
 }
 
 const variantes = {
-  normal: 'hover:text-texto hover:bg-elevada',
-  peligro: 'hover:text-peligro hover:bg-peligro/10',
+  normal: 'enabled:hover:bg-texto enabled:hover:text-tarjeta',
+  peligro: 'enabled:hover:bg-peligro enabled:hover:text-tarjeta',
 }
 
 const tamanos = {
-  chico: 'w-7 h-7 pointer-coarse:w-9 pointer-coarse:h-9',
-  normal: 'w-8 h-8 pointer-coarse:w-10 pointer-coarse:h-10',
+  chico: 'w-8 h-8 pointer-coarse:w-10 pointer-coarse:h-10',
+  normal: 'w-9 h-9 pointer-coarse:w-11 pointer-coarse:h-11',
 }
 
 export default function BotonIcono({
@@ -28,7 +28,7 @@ export default function BotonIcono({
   alHacerClic,
   variante = 'normal',
   tamano = 'normal',
-  lado = 'arriba',
+  lado = 'esquina',
   deshabilitado = false,
 }: Props) {
   return (
@@ -38,9 +38,9 @@ export default function BotonIcono({
         onClick={alHacerClic}
         disabled={deshabilitado}
         aria-label={texto}
-        className={`${tamanos[tamano]} shrink-0 flex items-center justify-center rounded-control text-pendiente transition duration-150 ease-suave cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-acento active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed ${variantes[variante]}`}
+        className={`presionable ${tamanos[tamano]} shrink-0 flex items-center justify-center rounded-full disabled:opacity-40 disabled:cursor-not-allowed ${variantes[variante]}`}
       >
-        <Icono icono={icono} tamano={tamano === 'chico' ? 'chico' : 'normal'} />
+        <Icono icono={icono} />
       </button>
     </Tooltip>
   )

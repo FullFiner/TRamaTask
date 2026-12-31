@@ -1,14 +1,14 @@
 import { memo } from 'react'
 import { Handle, Position, type Node, type NodeProps } from '@xyflow/react'
-import { CalendarDays, Check, CircleCheck, ListTree, Minus, Plus } from 'lucide-react'
+import { CalendarDays, CalendarX, ListTree, Minus, Plus } from 'lucide-react'
 import { ALTO_TAREA, ANCHO_TAREA, type Lado } from './acomodo'
-import { colorEstado } from '../tareas/estados'
 import { estaVencida, formatearFecha } from '../../lib/fechas'
 import EtiquetaEstado from '../../components/EtiquetaEstado'
 import Icono from '../../components/Icono'
 import PilaAvatares from '../../components/PilaAvatares'
+import SimboloEstado from '../../components/SimboloEstado'
 import Tooltip from '../../components/Tooltip'
-import type { TareaConEncargados, UsuarioResumen } from '../../types/db'
+import type { EstadoTarea, TareaConEncargados, UsuarioResumen } from '../../types/db'
 
 export type DatosNodoTarea = {
   tarea: TareaConEncargados
@@ -30,8 +30,13 @@ export type NodoTareaTipo = Node<DatosNodoTarea, 'tarea'>
 
 const estiloOculto = { opacity: 0, pointerEvents: 'none' as const }
 
-const estiloBotonLado =
-  'h-7 flex items-center justify-center rounded-full border shadow-nivel-2 transition cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-acento'
+const estiloBotonLado = 'presionable h-8 flex items-center justify-center rounded-full font-bold text-sm text-tarjeta'
+
+const fondos: Record<EstadoTarea, string> = {
+  pendiente: 'bg-tarjeta',
+  en_revision: 'bg-polen',
+  lista: 'bg-savia text-tarjeta [--trazo-hoja:var(--color-savia)]',
+}
 
 function NodoTarea({ data }: NodeProps<NodoTareaTipo>) {
   const {
@@ -47,66 +52,59 @@ function NodoTarea({ data }: NodeProps<NodoTareaTipo>) {
     seleccionada,
     puedeCrear,
   } = data
-  const color = colorEstado[tarea.estado]
-  const lista = tarea.estado === 'lista'
+  const derecha = lado === 'der'
   const vencida = estaVencida(tarea.fecha_limite, tarea.estado)
-  const haciaAfuera = lado === 'der' ? 'right-0 translate-x-1/2' : 'left-0 -translate-x-1/2'
   const botonesVisibles = plegada || seleccionada
 
   return (
     <div
-      style={{ width: ANCHO_TAREA, height: ALTO_TAREA }}
-      className={`group relative bg-tarjeta border rounded-tarjeta pl-4 pr-3 py-2.5 flex flex-col justify-between gap-1 cursor-pointer transition duration-200 ease-suave ${seleccionada ? 'border-acento ring-4 ring-acento/20 shadow-nivel-3' : 'border-borde shadow-nivel-1 hover:border-borde-fuerte hover:shadow-nivel-2'} ${lista && !seleccionada ? 'opacity-75 hover:opacity-100' : ''}`}
+      style={{ width: ANCHO_TAREA, height: ALTO_TAREA, transformOrigin: derecha ? 'left center' : 'right center' }}
+      className={`group relative py-3.5 flex flex-col justify-between cursor-pointer outline-solid outline-offset-2 transition-[outline-color,background-color] duration-200 ${derecha ? 'rounded-hoja-der pl-5 pr-5.5' : 'rounded-hoja-izq pl-5.5 pr-5'} ${fondos[tarea.estado]} ${seleccionada ? 'outline-4 outline-acento-vivo' : 'outline-2 outline-transparent hover:outline-corteza'}`}
     >
       <Handle type="target" position={Position.Left} id="destino-izq" style={estiloOculto} />
       <Handle type="target" position={Position.Right} id="destino-der" style={estiloOculto} />
       <Handle type="source" position={Position.Left} id="fuente-izq" style={estiloOculto} />
       <Handle type="source" position={Position.Right} id="fuente-der" style={estiloOculto} />
 
-      <span aria-hidden="true" className="absolute left-0 top-3 bottom-3 w-1 rounded-r-full" style={{ background: color }} />
-
       {subtareasListas && (
-        <span className="absolute -top-2.5 left-4 inline-flex items-center gap-1 bg-lista text-fondo text-[10px] font-semibold rounded-full px-2 py-0.5 shadow-nivel-1">
-          <Icono icono={Check} tamano="mini" className="stroke-[2.5]" />
+        <span
+          className={`absolute -top-3 inline-flex items-center gap-1.5 bg-savia text-tarjeta text-xs font-bold rounded-full px-2.5 h-6 [--trazo-hoja:var(--color-savia)] ${derecha ? 'left-8' : 'right-8'}`}
+        >
+          <SimboloEstado estado="lista" tamano={13} />
           Subtareas listas
         </span>
       )}
 
       <div className="flex items-start gap-2">
-        {lista && <Icono icono={CircleCheck} className="mt-0.5 text-lista" />}
-        <p className={`text-sm font-medium leading-snug line-clamp-2 flex-1 ${lista ? 'text-texto/80' : ''}`}>{tarea.titulo}</p>
-        {porcentaje !== null && (
-          <span className="text-xs font-semibold text-acento tabular-nums shrink-0 mt-0.5">{porcentaje}%</span>
-        )}
+        <p className="font-bold leading-[1.2] line-clamp-2 break-words min-w-0 flex-1">{tarea.titulo}</p>
+        {porcentaje !== null && <span className="font-titulo font-bold leading-[1.2] tabular-nums shrink-0">{porcentaje}%</span>}
       </div>
 
-      <div className="flex items-center gap-2">
-        <EtiquetaEstado estado={tarea.estado} />
+      <div className="flex items-center gap-3">
+        <EtiquetaEstado estado={tarea.estado} heredar />
         {hijosTotal > 0 && (
-          <span className="flex items-center gap-1 text-[11px] text-pendiente tabular-nums">
+          <span className="flex items-center gap-1 text-xs tabular-nums">
             <Icono icono={ListTree} tamano="mini" />
             {hijosListos}/{hijosTotal}
           </span>
         )}
       </div>
 
-      <div className="flex items-center justify-between gap-2 min-h-5">
-        {encargados.length > 0 ? (
-          <PilaAvatares usuarios={encargados} />
-        ) : (
-          <span className="text-[11px] text-pendiente italic">Sin encargado</span>
-        )}
+      <div className="flex items-center justify-between gap-2 min-h-6">
+        {encargados.length > 0 ? <PilaAvatares usuarios={encargados} /> : <span className="text-xs whitespace-nowrap min-w-0 truncate">Sin encargado</span>}
         {tarea.fecha_limite && (
-          <span className={`flex items-center gap-1 text-[11px] ${vencida ? 'text-peligro font-semibold' : 'text-pendiente'}`}>
-            <Icono icono={CalendarDays} tamano="mini" />
-            {vencida ? 'Venció ' : ''}
+          <span
+            className={`flex items-center gap-1 text-xs whitespace-nowrap ${vencida ? 'bg-peligro text-tarjeta font-bold rounded-full px-2 h-5.5' : ''}`}
+          >
+            <Icono icono={vencida ? CalendarX : CalendarDays} tamano="mini" />
+            {vencida && <span className="sr-only">Venció el </span>}
             {formatearFecha(tarea.fecha_limite)}
           </span>
         )}
       </div>
 
       <div
-        className={`absolute top-1/2 -translate-y-1/2 ${haciaAfuera} flex flex-col gap-1.5 z-10 transition-opacity duration-150 ${botonesVisibles ? '' : '[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 group-focus-within:opacity-100'}`}
+        className={`absolute top-1/2 -translate-y-1/2 ${derecha ? 'left-full -ml-3.5' : 'right-full -mr-3.5'} flex flex-col gap-1 z-10 transition-opacity duration-150 ${derecha ? 'items-start' : 'items-end'} ${botonesVisibles ? '' : '[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 group-focus-within:opacity-100'}`}
       >
         {hijosTotal > 0 && (
           <Tooltip texto={plegada ? 'Mostrar subtareas' : 'Ocultar subtareas'}>
@@ -117,9 +115,9 @@ function NodoTarea({ data }: NodeProps<NodoTareaTipo>) {
                 e.stopPropagation()
                 data.alPlegar(tarea.id)
               }}
-              className={`${estiloBotonLado} min-w-7 px-1.5 text-[11px] font-semibold ${plegada ? 'bg-acento/15 border-acento/50 text-acento hover:bg-acento/25' : 'bg-elevada border-borde text-texto hover:border-acento'}`}
+              className={`${estiloBotonLado} bg-corteza hover:bg-corteza-clara min-w-8 ${plegada ? 'px-2.5' : ''}`}
             >
-              {plegada ? `+${cantidadOcultas}` : <Icono icono={Minus} tamano="chico" />}
+              {plegada ? `+${cantidadOcultas}` : <Icono icono={Minus} />}
             </button>
           </Tooltip>
         )}
@@ -132,9 +130,9 @@ function NodoTarea({ data }: NodeProps<NodoTareaTipo>) {
                 e.stopPropagation()
                 data.alCrearSubtarea(tarea.id)
               }}
-              className={`${estiloBotonLado} w-7 border-transparent bg-linear-to-br from-acento to-violeta text-fondo hover:brightness-110 hover:shadow-brillo`}
+              className={`${estiloBotonLado} w-8 bg-acento hover:bg-corteza`}
             >
-              <Icono icono={Plus} tamano="chico" className="stroke-[2.5]" />
+              <Icono icono={Plus} />
             </button>
           </Tooltip>
         )}

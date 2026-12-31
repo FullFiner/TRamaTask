@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import Modal from '../../components/Modal'
+import AccionesModal from '../../components/AccionesModal'
 import Campo from '../../components/Campo'
 import Boton from '../../components/Boton'
 import Aviso from '../../components/Aviso'
@@ -80,21 +81,21 @@ function Contenido({ titulo, textoBoton, iniciales, fechaMinima, alGuardar, alCe
             <button
               type="button"
               onClick={() => setFecha('')}
-              className={`text-xs text-pendiente hover:text-texto transition-colors rounded px-1 cursor-pointer ${fechaMinima ? 'mb-8' : 'mb-3'}`}
+              className={`enlace text-sm ${fechaMinima ? 'mb-9' : 'mb-3'}`}
             >
               Quitar
             </button>
           )}
         </div>
         {error && <Aviso tipo="error" texto={error} />}
-        <div className="flex flex-col-reverse sm:flex-row gap-2 sm:gap-3 sm:justify-end">
+        <AccionesModal>
           <Boton variante="secundario" anchoCompleto={false} alHacerClic={alCerrar}>
             Cancelar
           </Boton>
           <Boton tipo="submit" anchoCompleto={false} cargando={enviando}>
             {textoBoton}
           </Boton>
-        </div>
+        </AccionesModal>
       </form>
     </Modal>
   )

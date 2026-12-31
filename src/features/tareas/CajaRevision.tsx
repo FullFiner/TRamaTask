@@ -1,11 +1,10 @@
 import { useState } from 'react'
-import { Eye, MessageCircle, PenLine, ThumbsUp, Undo2, UserRoundCog } from 'lucide-react'
 import Modal from '../../components/Modal'
+import AccionesModal from '../../components/AccionesModal'
 import Campo from '../../components/Campo'
 import Boton from '../../components/Boton'
 import Aviso from '../../components/Aviso'
 import Avatar from '../../components/Avatar'
-import Icono from '../../components/Icono'
 import { aprobarTarea, comentarRevision, devolverTarea } from './api'
 import {
   esEncargado,
@@ -133,21 +132,16 @@ export default function CajaRevision({ tarea, yo, usuarios, madresCerradas, alPe
   return (
     <>
       {tarea.estado === 'en_revision' && (
-        <div className="border border-revision/35 bg-revision/10 rounded-tarjeta p-4 flex flex-col gap-3 animate-aparecer">
-          <div className="flex gap-3">
-            <span className="w-8 h-8 shrink-0 rounded-full bg-revision/15 text-revision flex items-center justify-center">
-              <Icono icono={Eye} />
-            </span>
-            <div>
-              <p className="text-sm font-semibold text-revision">{titulo}</p>
-              <p className="text-xs text-texto/70">{explicacion}</p>
-            </div>
+        <div className="bg-polen-claro rounded-hoja-der p-5 flex flex-col gap-3.5 animate-fundido">
+          <div>
+            <p className="font-bold">{titulo}</p>
+            <p className="text-sm">{explicacion}</p>
           </div>
           {revisores.length > 0 && (
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-xs text-pendiente">Le pidieron a:</span>
+            <div className="flex items-center gap-x-3 gap-y-2 flex-wrap text-sm">
+              <span>Le pidieron a:</span>
               {revisores.map((u) => (
-                <span key={u.id} className="flex items-center gap-1.5 text-xs" title={u.nombre_visible}>
+                <span key={u.id} className="flex items-center gap-1.5 font-semibold" title={u.nombre_visible}>
                   <Avatar usuario={u} tamano="chico" />
                   {u.id === yo.id ? 'ti' : u.nombre_visible}
                 </span>
@@ -155,19 +149,19 @@ export default function CajaRevision({ tarea, yo, usuarios, madresCerradas, alPe
             </div>
           )}
           {(revisa || comenta) && (
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2 [&>*]:flex-1 [&>*]:whitespace-nowrap">
               {revisa && (
-                <Boton tamano="chico" icono={ThumbsUp} alHacerClic={() => abrir('aprobar')}>
+                <Boton tamano="chico" alHacerClic={() => abrir('aprobar')}>
                   Aprobar
                 </Boton>
               )}
               {revisa && (
-                <Boton tamano="chico" variante="secundario" icono={PenLine} alHacerClic={() => abrir('cambios')}>
+                <Boton tamano="chico" variante="secundario" alHacerClic={() => abrir('cambios')}>
                   Pedir cambios
                 </Boton>
               )}
               {comenta && (
-                <Boton tamano="chico" variante="secundario" icono={MessageCircle} alHacerClic={() => abrir('comentar')}>
+                <Boton tamano="chico" variante="secundario" alHacerClic={() => abrir('comentar')}>
                   Comentar
                 </Boton>
               )}
@@ -177,9 +171,8 @@ export default function CajaRevision({ tarea, yo, usuarios, madresCerradas, alPe
             <button
               type="button"
               onClick={alPedirDeNuevo}
-              className="self-start flex items-center gap-1.5 text-xs text-pendiente hover:text-acento transition-colors cursor-pointer"
+              className="enlace self-start text-sm"
             >
-              <Icono icono={UserRoundCog} tamano="chico" />
               Cambiar a quién se le pide
             </button>
           )}
@@ -190,9 +183,8 @@ export default function CajaRevision({ tarea, yo, usuarios, madresCerradas, alPe
         <button
           type="button"
           onClick={() => abrir('devolver')}
-          className="self-start flex items-center gap-1.5 text-xs text-pendiente hover:text-peligro transition cursor-pointer"
+          className="enlace self-start text-sm"
         >
-          <Icono icono={Undo2} tamano="chico" />
           Devolver esta tarea con un comentario
         </button>
       )}
@@ -200,13 +192,13 @@ export default function CajaRevision({ tarea, yo, usuarios, madresCerradas, alPe
       <Modal titulo={accion ? textos[accion].titulo : ''} abierto={accion !== null} alCerrar={() => setAccion(null)}>
         {accion && (
           <div className="flex flex-col gap-4">
-            <p className="text-sm text-texto/80">
+            <p>
               {textos[accion].efecto}
               {accion === 'devolver' && madresCerradas.length > 0 && ` Además, ${textoReapertura(madresCerradas)}`}
             </p>
             <Campo etiqueta={textos[accion].etiqueta} valor={comentario} alCambiar={setComentario} filas={3} maximo={2000} />
             {error && <Aviso tipo="error" texto={error} />}
-            <div className="flex flex-col-reverse sm:flex-row gap-2 sm:gap-3 sm:justify-end">
+            <AccionesModal>
               <Boton variante="secundario" anchoCompleto={false} alHacerClic={() => setAccion(null)}>
                 Cancelar
               </Boton>
@@ -218,7 +210,7 @@ export default function CajaRevision({ tarea, yo, usuarios, madresCerradas, alPe
               >
                 {textos[accion].boton}
               </Boton>
-            </div>
+            </AccionesModal>
           </div>
         )}
       </Modal>

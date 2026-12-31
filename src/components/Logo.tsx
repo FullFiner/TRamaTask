@@ -1,44 +1,24 @@
-import { useId } from 'react'
-
 type Props = {
   conTexto?: boolean
   tamano?: number
   className?: string
 }
 
-export function SimboloLogo({ tamano = 28 }: { tamano?: number }) {
-  const id = useId()
-  const degradado = `logo-${id}`
-
+export function SimboloLogo({ tamano = 32 }: { tamano?: number }) {
   return (
     <svg width={tamano} height={tamano} viewBox="0 0 32 32" fill="none" aria-hidden="true" className="shrink-0">
-      <defs>
-        <linearGradient id={degradado} x1="4" y1="6" x2="28" y2="26" gradientUnits="userSpaceOnUse">
-          <stop offset="0" style={{ stopColor: 'var(--color-acento)' }} />
-          <stop offset="1" style={{ stopColor: 'var(--color-violeta)' }} />
-        </linearGradient>
-      </defs>
-      <g stroke={`url(#${degradado})`} strokeWidth="2.6" strokeLinecap="round">
-        <path d="M6 8 C11 8 12.5 12 16 12" />
-        <path d="M26 8 C21 8 19.5 12 16 12" />
-        <path d="M16 12 V24" />
-      </g>
-      <circle cx="6" cy="8" r="3.8" style={{ fill: 'var(--color-acento)', stroke: 'var(--color-fondo)' }} strokeWidth="1.6" />
-      <circle cx="26" cy="8" r="3.8" style={{ fill: 'var(--color-violeta)', stroke: 'var(--color-fondo)' }} strokeWidth="1.6" />
-      <circle cx="16" cy="25" r="4.2" style={{ fill: 'var(--color-lista)', stroke: 'var(--color-fondo)' }} strokeWidth="1.6" />
+      <path d="M14.2 30.5C15 23.5 14.9 17.5 14 11.4H18C17.1 17.5 17 23.5 17.8 30.5Z" className="fill-corteza" />
+      <path d="M15.4 12.8C10.4 15.2 3.2 13.2 0.8 5.2C8.1 2.3 14.4 5.7 15.4 12.8Z" className="fill-savia" />
+      <path d="M16.6 12.8C21.6 15.2 28.8 13.2 31.2 5.2C23.9 2.3 17.6 5.7 16.6 12.8Z" className="fill-acento-vivo" />
     </svg>
   )
 }
 
-export default function Logo({ conTexto = true, tamano = 28, className = '' }: Props) {
+export default function Logo({ conTexto = true, tamano = 32, className = '' }: Props) {
   return (
     <span className={`inline-flex items-center gap-2 ${className}`}>
       <SimboloLogo tamano={tamano} />
-      {conTexto && (
-        <span className="font-titulo text-xl font-semibold tracking-tight">
-          Trama<span className="bg-linear-to-r from-acento to-violeta bg-clip-text text-transparent">task</span>
-        </span>
-      )}
+      {conTexto && <span className="font-titulo text-xl font-bold leading-none text-texto">Tramatask</span>}
     </span>
   )
 }

@@ -6,7 +6,7 @@ type Props = {
   children: ReactNode
   tipo?: 'button' | 'submit'
   variante?: 'primario' | 'secundario' | 'fantasma' | 'peligro' | 'cuidado'
-  tamano?: 'chico' | 'normal'
+  tamano?: 'chico' | 'normal' | 'grande'
   anchoCompleto?: boolean
   deshabilitado?: boolean
   cargando?: boolean
@@ -15,23 +15,20 @@ type Props = {
 }
 
 const base =
-  'inline-flex items-center justify-center gap-2 rounded-control font-medium text-center select-none cursor-pointer transition duration-150 ease-suave outline-none focus-visible:ring-2 focus-visible:ring-acento focus-visible:ring-offset-2 focus-visible:ring-offset-fondo disabled:opacity-50 disabled:cursor-not-allowed'
+  'presionable inline-flex items-center justify-center gap-2 rounded-hoja font-semibold text-center select-none disabled:opacity-50 disabled:cursor-not-allowed'
 
 const estilos = {
-  primario:
-    'bg-linear-to-r from-acento to-violeta text-fondo font-semibold shadow-nivel-1 enabled:hover:-translate-y-px enabled:hover:brightness-110 enabled:hover:shadow-brillo enabled:active:translate-y-0 enabled:active:scale-[0.98] enabled:active:brightness-95',
-  secundario:
-    'bg-elevada/60 border border-borde text-texto shadow-nivel-1 enabled:hover:bg-elevada enabled:hover:border-borde-fuerte enabled:active:scale-[0.98]',
-  fantasma: 'text-pendiente enabled:hover:text-texto enabled:hover:bg-elevada/70 enabled:active:scale-[0.98]',
-  peligro:
-    'bg-peligro text-fondo font-semibold shadow-nivel-1 enabled:hover:-translate-y-px enabled:hover:brightness-110 enabled:hover:shadow-brillo-peligro enabled:active:translate-y-0 enabled:active:scale-[0.98] enabled:active:brightness-95',
-  cuidado:
-    'border border-peligro/35 bg-peligro/5 text-peligro enabled:hover:bg-peligro/12 enabled:hover:border-peligro/60 enabled:active:scale-[0.98]',
+  primario: 'bg-acento text-tarjeta enabled:hover:bg-corteza',
+  secundario: 'border-[1.5px] border-texto text-texto enabled:hover:bg-texto enabled:hover:text-tarjeta',
+  fantasma: 'text-acento enabled:hover:bg-acento/10',
+  peligro: 'bg-peligro text-tarjeta enabled:hover:bg-corteza',
+  cuidado: 'border-[1.5px] border-peligro text-peligro enabled:hover:bg-peligro enabled:hover:text-tarjeta',
 }
 
 const tamanos = {
-  chico: 'min-h-8 px-3 py-1.5 text-xs',
-  normal: 'min-h-10 px-4 py-2 text-sm',
+  chico: 'min-h-9 pointer-coarse:min-h-10 px-3.5 py-1.5 text-sm',
+  normal: 'min-h-11 px-5 py-2 text-base',
+  grande: 'min-h-13 px-7 py-3 text-lg',
 }
 
 export default function Boton({
@@ -45,7 +42,7 @@ export default function Boton({
   icono,
   alHacerClic,
 }: Props) {
-  const tamanoIcono = tamano === 'chico' ? 'chico' : 'normal'
+  const tamanoIcono = tamano === 'grande' ? 'grande' : 'normal'
 
   return (
     <button

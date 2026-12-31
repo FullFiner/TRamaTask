@@ -1,5 +1,5 @@
 import { useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { FolderOpen, FolderX, ListTree, SquareCheckBig, UserRound, Users, type LucideIcon } from 'lucide-react'
+import { createPortal } from 'react-dom'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../features/auth/AuthContext'
 import ListaMiembros from '../features/proyectos/ListaMiembros'
@@ -12,16 +12,20 @@ import { armarArbol, cerradasHaciaArriba, limiteFecha, porcentajeProyecto, texto
 import { candidatosNuevaTarea, type Yo } from '../features/tareas/permisos'
 import { asignarColores, ColoresContext, FijarColoresContext } from '../lib/colores'
 import { useEnVivo } from '../lib/enVivo'
+import { useRanura } from '../lib/ranura'
 import { useToast } from '../lib/toasts'
 import FormularioTarea, { type ValoresTarea } from '../features/tareas/FormularioTarea'
 import PanelTarea from '../features/tareas/PanelTarea'
 import Mapa from '../features/mapa/Mapa'
 import BarraProyecto from '../features/mapa/BarraProyecto'
+import SelectorVista from '../features/mapa/SelectorVista'
+import ListaTareas from '../features/tareas/ListaTareas'
 import { usePlegados } from '../features/mapa/usePlegados'
-import PanelLateral from '../components/PanelLateral'
+import { useVista } from '../features/mapa/useVista'
+import PanelLateral, { type TonoPanel } from '../components/PanelLateral'
 import Cargando from '../components/Cargando'
-import Icono from '../components/Icono'
 import type {
+  EstadoTarea,
   MiembroConUsuario,
   Proyecto as TipoProyecto,
   Rol,
@@ -43,6 +47,12 @@ type Panel =
   | { tipo: 'usuario'; id: string; desdeTarea?: string }
   | null
 
+const tonoEstado: Record<EstadoTarea, TonoPanel> = {
+  pendiente: 'papel',
+  en_revision: 'polen',
+  lista: 'savia',
+}
+
 async function obtenerDatos(id: string, miId: string): Promise<Datos> {
   const proyecto = await obtenerProyecto(id)
   if (!proyecto) return { proyecto: null, miembros: [], codigo: null, tareas: [] }
@@ -62,6 +72,7 @@ function VistaProyecto({ id }: { id: string }) {
   const miId = sesion?.user.id ?? ''
   const ubicacion = useLocation()
   const avisar = useToast()
+  const ranura = useRanura()
   const [parametros] = useSearchParams()
   const tareaPedida = parametros.get('tarea')
   const [datos, setDatos] = useState<Datos | null>(null)
@@ -69,6 +80,7 @@ function VistaProyecto({ id }: { id: string }) {
   const [visita, setVisita] = useState(ubicacion.key)
   const [creandoEn, setCreandoEn] = useState<{ padre: string | null } | null>(null)
   const { plegados, alternar, plegarTodos, desplegarTodos } = usePlegados(id)
+  const [modo, setModo] = useVista()
 
   if (visita !== ubicacion.key) {
     setVisita(ubicacion.key)
@@ -148,18 +160,14 @@ function VistaProyecto({ id }: { id: string }) {
 
   if (proyecto === null) {
     return (
-      <main className="max-w-md mx-auto px-4 py-20 text-center flex flex-col items-center gap-4 animate-aparecer">
-        <span className="w-14 h-14 rounded-full bg-elevada border border-borde flex items-center justify-center text-pendiente">
-          <Icono icono={FolderX} tamano="grande" />
-        </span>
-        <h1 className="text-2xl font-semibold">Proyecto no encontrado</h1>
-        <p className="text-pendiente text-sm">No existe o no eres miembro de este proyecto.</p>
-        <Link
-          to="/perfil"
-          className="text-sm font-medium text-acento hover:underline rounded outline-none focus-visible:ring-2 focus-visible:ring-acento"
-        >
-          Volver a mis proyectos
-        </Link>
+      <main className="min-h-dvh px-4 flex items-center justify-center animate-fundido">
+        <div className="bg-tarjeta rounded-hoja-der p-8 sm:p-10 max-w-md flex flex-col items-start gap-4">
+          <h1 className="text-3xl font-bold">No encontramos este proyecto</h1>
+          <p>No existe, o no eres miembro. Si te invitaron, abre de nuevo el link que te mandaron.</p>
+          <Link to="/perfil" className="enlace">
+            Volver a mis proyectos
+          </Link>
+        </div>
       </main>
     )
   }
@@ -194,18 +202,16 @@ function VistaProyecto({ id }: { id: string }) {
     avisar(creandoEn?.padre ? 'Subtarea creada' : 'Tarea creada')
   }
 
-  let vista: { titulo: string; icono: LucideIcon; clave: string; contenido: ReactNode } | null = null
+  let vista: { titulo: string; tono?: TonoPanel; clave: string; contenido: ReactNode } | null = null
   if (panel?.tipo === 'proyecto') {
     vista = {
       titulo: 'Proyecto',
-      icono: FolderOpen,
       clave: 'proyecto',
       contenido: <PanelProyecto proyecto={proyecto} arbol={arbol} miRol={miRol} miId={miId} alCambiar={recargar} />,
     }
   } else if (panel?.tipo === 'miembros') {
     vista = {
       titulo: 'Miembros',
-      icono: Users,
       clave: 'miembros',
       contenido: (
         <div className="flex flex-col gap-6">
@@ -230,7 +236,6 @@ function VistaProyecto({ id }: { id: string }) {
   } else if (usuarioAbierto) {
     vista = {
       titulo: 'Miembro',
-      icono: UserRound,
       clave: `usuario-${usuarioAbierto.id}`,
       contenido: (
         <PanelUsuario
@@ -248,7 +253,7 @@ function VistaProyecto({ id }: { id: string }) {
   } else if (tareaAbierta) {
     vista = {
       titulo: tareaAbierta.nivel === 0 ? 'Tarea' : 'Subtarea',
-      icono: tareaAbierta.nivel === 0 ? SquareCheckBig : ListTree,
+      tono: tonoEstado[tareaAbierta.estado],
       clave: `tarea-${tareaAbierta.id}`,
       contenido: (
         <PanelTarea
@@ -273,48 +278,69 @@ function VistaProyecto({ id }: { id: string }) {
 
   return (
     <ColoresContext.Provider value={colores}>
-      <div className="flex flex-col h-[calc(100dvh-var(--alto-encabezado))]">
+      <div className="flex flex-col h-dvh">
         <div className="relative flex-1 overflow-hidden">
-          <Mapa
-            proyecto={proyecto}
-            arbol={arbol}
-            usuarios={usuarios}
-            yo={yo}
-            plegados={plegados}
-            seleccionada={seleccionada}
-            panelAbierto={panel !== null}
-            alPlegar={alternar}
-            alPlegarTodo={plegarTodo}
-            alDesplegarTodo={desplegarTodos}
-            alAbrirTarea={abrirTarea}
-            alAbrirProyecto={abrirProyecto}
-            alCrearTarea={pedirNuevaTarea}
-          />
+          {modo === 'mapa' ? (
+            <Mapa
+              proyecto={proyecto}
+              arbol={arbol}
+              usuarios={usuarios}
+              yo={yo}
+              plegados={plegados}
+              seleccionada={seleccionada}
+              panelAbierto={panel !== null}
+              alPlegar={alternar}
+              alPlegarTodo={plegarTodo}
+              alDesplegarTodo={desplegarTodos}
+              alAbrirTarea={abrirTarea}
+              alAbrirProyecto={abrirProyecto}
+              alCrearTarea={pedirNuevaTarea}
+            />
+          ) : (
+            <ListaTareas
+              arbol={arbol}
+              usuarios={usuarios}
+              esLider={yo.esLider}
+              plegados={plegados}
+              seleccionada={seleccionada}
+              panelAbierto={panel !== null}
+              alPlegar={alternar}
+              alPlegarTodo={plegarTodo}
+              alDesplegarTodo={desplegarTodos}
+              alAbrirTarea={abrirTarea}
+              alCrearTarea={pedirNuevaTarea}
+            />
+          )}
 
-          <div
-            className={`pointer-events-none absolute inset-x-0 top-0 z-20 p-3 flex flex-col items-center gap-3 transition-[right] duration-250 ease-suave ${panel ? 'sm:right-[420px]' : ''}`}
-          >
-            <div className="w-full">
+          {ranura &&
+            createPortal(
               <BarraProyecto
                 nombre={proyecto.nombre}
                 porcentaje={porcentajeProyecto(arbol)}
                 miembros={miembrosOrdenados}
                 miRol={miRol}
+                vista={modo}
+                alCambiarVista={setModo}
                 alAbrirProyecto={abrirProyecto}
                 alAbrirMiembros={abrirMiembros}
-              />
-            </div>
-            {arbol.porId.size === 0 && (
-              <div className="vidrio border border-borde rounded-full px-4 py-2 text-sm text-texto/80 shadow-nivel-2 text-center max-w-[90%] animate-entrar">
-                {yo.esLider
-                  ? 'Empieza con el botón "+ Tarea" del proyecto.'
-                  : 'El líder todavía no crea tareas.'}
-              </div>
+              />,
+              ranura,
             )}
+
+          <div className="sm:hidden pointer-events-none absolute z-20 inset-x-0 top-(--alto-encabezado) flex justify-center">
+            <SelectorVista vista={modo} alCambiar={setModo} />
           </div>
 
+          {modo === 'mapa' && arbol.porId.size === 0 && (
+            <p className="pointer-events-none absolute z-10 inset-x-0 bottom-[14%] px-6 text-center text-lg font-semibold animate-fundido">
+              {yo.esLider
+                ? 'Este tronco todavía no tiene ramas. Agrega la primera con «+ Tarea».'
+                : 'El líder todavía no crea tareas.'}
+            </p>
+          )}
+
           {vista && (
-            <PanelLateral titulo={vista.titulo} icono={vista.icono} clave={vista.clave} alCerrar={() => setPanel(null)}>
+            <PanelLateral titulo={vista.titulo} tono={vista.tono} clave={vista.clave} alCerrar={() => setPanel(null)}>
               {vista.contenido}
             </PanelLateral>
           )}
